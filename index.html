@@ -14,6 +14,7 @@
     .card:last-child { border-bottom: none; }
     button.action { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; cursor: pointer; }
     button.secondary { padding: 8px 12px; border: none; border-radius: 8px; background: #4b5563; color: #fff; font-weight: bold; cursor: pointer; }
+    button.danger { padding: 6px 10px; border: none; border-radius: 8px; background: #dc2626; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
     button.primary { padding: 11px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.wa { padding: 11px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.small { padding: 4px 10px; font-size: 13px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
@@ -21,6 +22,7 @@
     .cart-item { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
     .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; }
     .summary-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
+    .history-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-top: 8px; background: #fafafa; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -81,10 +83,19 @@
     </div>
   </div>
 
+  <!-- 5. RIWAYAT PESANAN (LOCALSTORAGE) -->
+  <div class="box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Riwayat Pesanan</h3>
+      <button class="danger" onclick="hapusSemuaRiwayat()">Hapus Riwayat</button>
+    </div>
+    <div id="daftar-riwayat" style="margin-top:6px;"></div>
+  </div>
+
   <script>
-    // Ganti nomor WhatsApp admin/restoran di bawah ini (format 628xxx tanpa tanda + atau spasi)
-    const NOMOR_WA_ADMIN = "+6281363057072";
+    const NOMOR_WA_ADMIN = "+6281373057072";
     const BIAYA_ONGKIR = 5000;
+    const STORAGE_KEY = "riwayat_pesanan_makanan_v1";
 
     const dataRestoran = [
       {
@@ -122,6 +133,7 @@
     let restoAktifId = "r1";
     const keranjang = {};
     let ringkasanTerakhir = null;
+    let idPesananAktif = null;
 
     const alurStatus = [
       "MENUNGGU_RESTORAN",
@@ -131,6 +143,65 @@
       "PESANAN_DITERIMA"
     ];
     let indexStatus = 0;
+
+    function ambilRiwayat() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function simpanRiwayat(daftar) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
+      } catch (e) {
+        // Abaikan jika penyimpanan penuh/diblokir
+      }
+    }
+
+    function renderRiwayat() {
+      const el = document.getElementById("daftar-riwayat");
+      const riwayat = ambilRiwayat();
+
+      if (riwayat.length === 0) {
+        el.innerHTML = '<small style="color:#6b7280;">Belum ada riwayat pesanan tersimpan.</small>';
+        return;
+      }
+
+      el.innerHTML = riwayat.map(item => {
+        const ringkasMenu = item.items.map(i => `${i.nama} x${i.qty}`).join(", ");
+        return `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${item.restoran}</strong>
+              <span class="badge" style="font-size:11px; padding:2px 8px;">${item.status}</span>
+            </div>
+            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan}</div>
+            <div>${ringkasMenu}</div>
+            <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (${item.metode})</div>
+            <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateStatusDiRiwayat(id, statusBaru) {
+      if (!id) return;
+      const riwayat = ambilRiwayat();
+      const idx = riwayat.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        riwayat[idx].status = statusBaru;
+        simpanRiwayat(riwayat);
+        renderRiwayat();
+      }
+    }
+
+    function hapusSemuaRiwayat() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderRiwayat();
+    }
 
     function pilihRestoran(id) {
       if (restoAktifId !== id) {
@@ -266,6 +337,20 @@
       };
 
       indexStatus = 0;
+      idPesananAktif = "ORD-" + Date.now();
+
+      const riwayatBaru = {
+        id: idPesananAktif,
+        waktu: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+        status: alurStatus[indexStatus],
+        ...ringkasanTerakhir
+      };
+
+      const daftarRiwayat = ambilRiwayat();
+      daftarRiwayat.unshift(riwayatBaru);
+      simpanRiwayat(daftarRiwayat);
+      renderRiwayat();
+
       document.getElementById("panel-status").style.display = "block";
       document.getElementById("btn-next-status").disabled = false;
       document.getElementById("detail-pesanan").textContent =
@@ -302,6 +387,7 @@ ${daftarItemTeks}
     function tampilkanStatus() {
       const status = alurStatus[indexStatus];
       document.getElementById("label-status").textContent = status;
+      updateStatusDiRiwayat(idPesananAktif, status);
       if (indexStatus >= alurStatus.length - 1) {
         document.getElementById("btn-next-status").disabled = true;
       }
@@ -317,6 +403,7 @@ ${daftarItemTeks}
     function resetPesanan() {
       for (const key of Object.keys(keranjang)) delete keranjang[key];
       ringkasanTerakhir = null;
+      idPesananAktif = null;
       renderKeranjang();
       document.getElementById("nama-pemesan").value = "";
       document.getElementById("alamat").value = "";
@@ -325,6 +412,7 @@ ${daftarItemTeks}
     }
 
     renderHalaman();
+    renderRiwayat();
   </script>
 </body>
 </html>
