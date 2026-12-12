@@ -18,6 +18,8 @@
     button.primary { padding: 11px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.wa { padding: 11px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.small { padding: 4px 10px; font-size: 13px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
+    button.star-btn { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111827; font-weight: bold; cursor: pointer; }
+    button.star-btn.active { background: #fef08a; border-color: #eab308; }
     input, select { width: 100%; padding: 9px; margin-top: 6px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
     input.note-input { padding: 6px 8px; margin: 6px 0 0 0; font-size: 12px; background: #f9fafb; }
     .cart-item { border-bottom: 1px dashed #e5e7eb; padding: 8px 0; }
@@ -78,6 +80,18 @@
     <span class="badge" id="label-status">-</span>
     <p id="detail-pesanan" style="margin:10px 0; font-size:14px; line-height:1.5;"></p>
 
+    <div id="panel-rating" style="display:none; background:#fffbeb; border:1px solid #fde68a; padding:10px; border-radius:10px; margin-bottom:10px;">
+      <strong style="font-size:13px;">Beri Rating Pesanan:</strong>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <button class="star-btn" onclick="beriRating(1)">1 ★</button>
+        <button class="star-btn" onclick="beriRating(2)">2 ★</button>
+        <button class="star-btn" onclick="beriRating(3)">3 ★</button>
+        <button class="star-btn" onclick="beriRating(4)">4 ★</button>
+        <button class="star-btn" onclick="beriRating(5)">5 ★</button>
+      </div>
+      <div id="info-rating" style="font-size:12px; color:#92400e; margin-top:6px;"></div>
+    </div>
+
     <button class="wa" onclick="kirimWhatsApp()">Kirim Pesanan ke WhatsApp</button>
 
     <div style="display:flex; gap:8px; margin-top:8px;">
@@ -96,10 +110,9 @@
   </div>
 
   <script>
-    const NOMOR_WA_ADMIN = "6281234567890";
-    const STORAGE_KEY = "riwayat_pesanan_makanan_v2";
+    const NOMOR_WA_ADMIN = "6281363057072";
+    const STORAGE_KEY = "riwayat_pesanan_makanan_v3";
 
-    // Tiap restoran punya tarif ongkir sendiri (ongkir)
     const dataRestoran = [
       {
         id: "r1",
@@ -140,6 +153,7 @@
     const keranjang = {};
     let ringkasanTerakhir = null;
     let idPesananAktif = null;
+    let ratingAktif = 0;
 
     const alurStatus = [
       "MENUNGGU_RESTORAN",
@@ -183,13 +197,14 @@
           const note = i.catatan ? ` <em>(${i.catatan})</em>` : "";
           return `${i.nama} x${i.qty}${note}`;
         }).join(", ");
+        const ratingTeks = item.rating ? ` • Rating: ${item.rating} ★` : "";
         return `
           <div class="history-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>${item.restoran}</strong>
               <span class="badge" style="font-size:11px; padding:2px 8px;">${item.status}</span>
             </div>
-            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan}</div>
+            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan}${ratingTeks}</div>
             <div>${ringkasMenu}</div>
             <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</div>
             <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
@@ -198,12 +213,12 @@
       }).join("");
     }
 
-    function updateStatusDiRiwayat(id, statusBaru) {
+    function updateRiwayat(id, perubahan) {
       if (!id) return;
       const riwayat = ambilRiwayat();
       const idx = riwayat.findIndex(r => r.id === id);
       if (idx !== -1) {
-        riwayat[idx].status = statusBaru;
+        riwayat[idx] = { ...riwayat[idx], ...perubahan };
         simpanRiwayat(riwayat);
         renderRiwayat();
       }
@@ -371,12 +386,17 @@
       };
 
       indexStatus = 0;
+      ratingAktif = 0;
       idPesananAktif = "ORD-" + Date.now();
+      document.getElementById("panel-rating").style.display = "none";
+      document.getElementById("info-rating").textContent = "";
+      document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
 
       const riwayatBaru = {
         id: idPesananAktif,
         waktu: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
         status: alurStatus[indexStatus],
+        rating: null,
         ...ringkasanTerakhir
       };
 
@@ -390,6 +410,15 @@
       document.getElementById("detail-pesanan").textContent =
         `Restoran: ${resto.nama} | Pemesan: ${namaPemesan} | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Tujuan: ${alamat}`;
       tampilkanStatus();
+    }
+
+    function beriRating(nilai) {
+      ratingAktif = nilai;
+      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx < nilai);
+      });
+      document.getElementById("info-rating").textContent = `Terima kasih! Rating Anda: ${nilai} dari 5 bintang.`;
+      updateRiwayat(idPesananAktif, { rating: nilai });
     }
 
     function kirimWhatsApp() {
@@ -424,7 +453,11 @@ ${daftarItemTeks}
     function tampilkanStatus() {
       const status = alurStatus[indexStatus];
       document.getElementById("label-status").textContent = status;
-      updateStatusDiRiwayat(idPesananAktif, status);
+      updateRiwayat(idPesananAktif, { status });
+
+      if (status === "PESANAN_DITERIMA") {
+        document.getElementById("panel-rating").style.display = "block";
+      }
       if (indexStatus >= alurStatus.length - 1) {
         document.getElementById("btn-next-status").disabled = true;
       }
@@ -441,10 +474,12 @@ ${daftarItemTeks}
       for (const key of Object.keys(keranjang)) delete keranjang[key];
       ringkasanTerakhir = null;
       idPesananAktif = null;
+      ratingAktif = 0;
       renderKeranjang();
       document.getElementById("nama-pemesan").value = "";
       document.getElementById("alamat").value = "";
       document.getElementById("panel-status").style.display = "none";
+      document.getElementById("panel-rating").style.display = "none";
       document.getElementById("pesan-error").textContent = "";
     }
 
