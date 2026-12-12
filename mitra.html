@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Warung / Mitra - Rimbo Ulu</title>
+  <title>Form Mitra Warung - Rimbo Ulu</title>
   <style>
     :root {
       --bg: #f3f4f6;
@@ -29,19 +29,11 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #111827 0%, #374151 100%);
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
       color: #ffffff;
-      padding: 18px 16px 22px 16px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.2);
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      padding: 18px 16px 20px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
     }
 
     .hero-title {
@@ -52,18 +44,8 @@
 
     .hero-sub {
       font-size: 12px;
-      opacity: 0.88;
-      margin-top: 3px;
-    }
-
-    .pill {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+      opacity: 0.95;
+      margin-top: 4px;
     }
 
     .wrap {
@@ -76,20 +58,10 @@
       padding: 14px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
-    }
-
-    .box-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
     }
 
     .box-title {
-      margin: 0;
+      margin: 0 0 4px 0;
       font-size: 16px;
       font-weight: 800;
     }
@@ -105,13 +77,13 @@
       font-size: 13px;
       font-weight: 700;
       color: #374151;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 10px 12px;
-      margin: 5px 0 10px 0;
+      margin: 5px 0 8px 0;
       border: 1px solid #d1d5db;
       border-radius: 10px;
       font-size: 14px;
@@ -124,7 +96,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin: 6px 0;
+      margin-top: 6px;
     }
 
     button {
@@ -146,7 +118,16 @@
       color: #ffffff;
       width: 100%;
       padding: 12px;
-      margin-top: 4px;
+      margin-top: 6px;
+    }
+
+    .btn-wa {
+      background: #15803d;
+      color: #ffffff;
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      font-size: 14px;
     }
 
     .btn-blue {
@@ -170,18 +151,9 @@
       font-size: 12px;
     }
 
-    .info-warung {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-top: 6px;
-      font-size: 13px;
-    }
-
     .produk-card {
       border: 1px solid #e5e7eb;
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 11px 12px;
       margin-top: 10px;
       background: #fafafa;
@@ -190,7 +162,7 @@
     .produk-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
     }
 
@@ -216,51 +188,32 @@
     .edit-box {
       display: none;
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #d1d5db;
       background: #ffffff;
+      border: 1px solid #e5e7eb;
       padding: 10px;
       border-radius: 10px;
-    }
-
-    .link-balik {
-      display: inline-block;
-      margin-top: 8px;
-      color: #fb923c;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
     }
   </style>
 </head>
 <body>
 
   <div class="hero">
-    <div class="hero-top">
-      <div>
-        <h1 class="hero-title">Panel Warung / Mitra</h1>
-        <div class="hero-sub">Kelola lokasi warung, input produk &amp; ubah harga</div>
-        <a class="link-balik" href="./">← Kembali ke Halaman Pelanggan</a>
-      </div>
-      <span class="pill">Rimbo Ulu</span>
-    </div>
+    <h1 class="hero-title">Form Mitra Warung</h1>
+    <div class="hero-sub">Isi nama warung, lokasi area, lalu tambah atau edit menu Anda</div>
   </div>
 
   <div class="wrap">
-    <!-- PILIH & LOKASI WARUNG -->
+    <!-- DATA WARUNG -->
     <div class="box">
-      <div class="box-head">
-        <h2 class="box-title">1. Lokasi &amp; Profil Warung</h2>
-        <span class="hint">Tersimpan otomatis</span>
-      </div>
+      <h2 class="box-title">1. Profil &amp; Lokasi Warung</h2>
+      <div class="hint">Bisa langsung diketik atau diubah kapan saja.</div>
 
-      <label for="pilih-warung">Pilih Warung Mitra</label>
-      <select id="pilih-warung" onchange="gantiWarungAktif()"></select>
+      <label for="nama-warung">Nama Warung</label>
+      <input id="nama-warung" type="text" placeholder="Contoh: Warung Berkah" oninput="simpanProfilWarung()" />
 
-      <div class="info-warung" id="info-warung-aktif">-</div>
-
-      <label for="lokasi-warung">Lokasi Area Warung (Untuk Aturan Ongkir)</label>
-      <select id="lokasi-warung" onchange="simpanLokasiWarung()">
+      <label for="lokasi-warung">Lokasi Area Warung</label>
+      <select id="lokasi-warung" onchange="simpanProfilWarung()">
+        <option value="">-- Pilih lokasi warung --</option>
         <option value="Unit 2">Unit 2</option>
         <option value="Unit 8">Unit 8</option>
         <option value="Unit 9">Unit 9</option>
@@ -271,26 +224,20 @@
         <option value="Surabaya">Surabaya</option>
         <option value="Pematang">Pematang</option>
       </select>
-
-      <label for="nama-warung-baru">Atau Tambah Warung Baru</label>
-      <input id="nama-warung-baru" type="text" placeholder="Contoh: Warung Bu Ani" />
-      <button type="button" class="btn-primary" onclick="tambahWarungBaru()">+ Tambah Warung</button>
     </div>
 
-    <!-- INPUT PRODUK BARU -->
+    <!-- TAMBAH PRODUK -->
     <div class="box">
-      <div class="box-head">
-        <h2 class="box-title">2. Input Produk Baru</h2>
-        <span class="hint" id="label-warung-input">-</span>
-      </div>
+      <h2 class="box-title">2. Tambah Produk</h2>
+      <div class="hint">Masukkan menu makanan, minuman, atau roti yang dijual.</div>
 
       <label for="input-nama">Nama Produk</label>
-      <input id="input-nama" type="text" placeholder="Contoh: Mie Ayam Bakso" />
+      <input id="input-nama" type="text" placeholder="Contoh: Nasi Goreng Kampung" />
 
-      <label for="input-harga">Harga Produk (Rp)</label>
+      <label for="input-harga">Harga (Rp)</label>
       <input id="input-harga" type="number" min="0" step="500" placeholder="Contoh: 18000" />
 
-      <label for="input-jenis">Jenis Produk</label>
+      <label for="input-jenis">Kategori</label>
       <select id="input-jenis">
         <option value="makanan">Makanan</option>
         <option value="minuman">Minuman</option>
@@ -298,137 +245,70 @@
       </select>
 
       <label for="input-foto">Link Foto Produk (Opsional)</label>
-      <input id="input-foto" type="text" placeholder="https://... atau kosongkan saja" />
+      <input id="input-foto" type="text" placeholder="Boleh dikosongkan" />
 
-      <button type="button" class="btn-green" onclick="tambahProduk()">Simpan Produk ke Warung</button>
+      <button type="button" class="btn-green" onclick="tambahProduk()">+ Tambah ke Daftar Produk</button>
     </div>
 
-    <!-- DAFTAR PRODUK & EDIT NAMA/HARGA -->
+    <!-- DAFTAR PRODUK -->
     <div class="box">
-      <div class="box-head">
-        <h2 class="box-title">3. Daftar Produk (Edit Nama &amp; Harga)</h2>
-        <span class="hint" id="jumlah-produk-warung">0 produk</span>
-      </div>
+      <h2 class="box-title">3. Daftar Produk Anda</h2>
+      <div class="hint">Ketuk <b>Edit</b> untuk mengubah nama atau harga produk (<span id="jumlah-produk">0 produk</span>).</div>
       <div id="daftar-produk"></div>
-    </div>
 
-    <!-- SALIN DATA JSON -->
-    <div class="box">
-      <div class="box-head">
-        <h2 class="box-title">4. Salin Data Mitra</h2>
-        <span class="hint">Untuk backup atau pindah ke kode utama</span>
-      </div>
-      <textarea id="output-json" rows="6" readonly></textarea>
-      <div class="row">
-        <button type="button" class="btn-primary" onclick="salinJSON()">Salin Data JSON</button>
-        <button type="button" class="btn-gray" onclick="resetContohData()">Reset Data Awal</button>
-      </div>
+      <button type="button" class="btn-wa" onclick="kirimDataKeAdmin()">Kirim Data Warung &amp; Produk ke Admin (WA)</button>
     </div>
   </div>
 
   <script>
-    const KEY_DATA_MITRA = "data_mitra_rimbo_ulu_v1";
-
-    const DATA_AWAL = [
-      {
-        id: "w1",
-        nama: "Warung Makan Nusantara",
-        areaWarung: "Unit 9",
-        menu: [
-          { id: "p1", nama: "Nasi Goreng Spesial", harga: 22000, jenis: "makanan", foto: "" },
-          { id: "p2", nama: "Es Teh Manis", harga: 6000, jenis: "minuman", foto: "" },
-          { id: "p3", nama: "Roti Bakar Coklat", harga: 14000, jenis: "roti", foto: "" }
-        ]
-      },
-      {
-        id: "w2",
-        nama: "Bakso & Roti Mas Budi",
-        areaWarung: "Unit 12",
-        menu: [
-          { id: "p4", nama: "Bakso Jumbo", harga: 20000, jenis: "makanan", foto: "" },
-          { id: "p5", nama: "Es Jeruk", harga: 7000, jenis: "minuman", foto: "" }
-        ]
-      }
-    ];
+    const WA_ADMIN = "6281363057072";
+    const KEY_MITRA_SIMPEL = "form_mitra_rimbo_ulu_v1";
 
     function muatData() {
-      const tersimpan = localStorage.getItem(KEY_DATA_MITRA);
-      if (!tersimpan) {
-        localStorage.setItem(KEY_DATA_MITRA, JSON.stringify(DATA_AWAL));
-        return JSON.parse(JSON.stringify(DATA_AWAL));
-      }
+      const awal = { namaWarung: "", lokasiArea: "", produk: [] };
       try {
-        return JSON.parse(tersimpan);
+        const raw = localStorage.getItem(KEY_MITRA_SIMPEL);
+        if (!raw) return awal;
+        const parsed = JSON.parse(raw);
+        return {
+          namaWarung: parsed.namaWarung || "",
+          lokasiArea: parsed.lokasiArea || "",
+          produk: Array.isArray(parsed.produk) ? parsed.produk : []
+        };
       } catch (e) {
-        return JSON.parse(JSON.stringify(DATA_AWAL));
+        return awal;
       }
     }
 
-    let daftarWarung = muatData();
-    let warungAktifId = daftarWarung.length ? daftarWarung[0].id : "";
-    let editProdukId = null;
+    let dataMitra = muatData();
+    let editId = null;
 
-    function simpanData() {
-      localStorage.setItem(KEY_DATA_MITRA, JSON.stringify(daftarWarung));
-      renderSemua();
+    function simpanKeHP() {
+      localStorage.setItem(KEY_MITRA_SIMPEL, JSON.stringify(dataMitra));
     }
 
     function formatRp(n) {
       return "Rp" + Number(n || 0).toLocaleString("id-ID");
     }
 
-    function getWarungAktif() {
-      return daftarWarung.find(function(w) { return w.id === warungAktifId; }) || daftarWarung[0];
-    }
-
-    function gantiWarungAktif() {
-      warungAktifId = document.getElementById("pilih-warung").value;
-      editProdukId = null;
-      renderSemua();
-    }
-
-    function simpanLokasiWarung() {
-      const w = getWarungAktif();
-      if (!w) return;
-      w.areaWarung = document.getElementById("lokasi-warung").value;
-      simpanData();
-    }
-
-    function tambahWarungBaru() {
-      const inputNama = document.getElementById("nama-warung-baru");
-      const nama = inputNama.value.trim();
-      const area = document.getElementById("lokasi-warung").value || "Unit 9";
-      if (!nama) {
-        alert("Masukkan nama warung baru dulu.");
-        return;
-      }
-      const baru = {
-        id: "w_" + Date.now(),
-        nama: nama,
-        areaWarung: area,
-        menu: []
-      };
-      daftarWarung.push(baru);
-      warungAktifId = baru.id;
-      inputNama.value = "";
-      simpanData();
+    function simpanProfilWarung() {
+      dataMitra.namaWarung = document.getElementById("nama-warung").value;
+      dataMitra.lokasiArea = document.getElementById("lokasi-warung").value;
+      simpanKeHP();
     }
 
     function tambahProduk() {
-      const w = getWarungAktif();
-      if (!w) return;
-
       const nama = document.getElementById("input-nama").value.trim();
       const harga = Number(document.getElementById("input-harga").value);
       const jenis = document.getElementById("input-jenis").value;
       const foto = document.getElementById("input-foto").value.trim();
 
       if (!nama || !harga || harga <= 0) {
-        alert("Isi nama produk dan harga yang valid dulu.");
+        alert("Isi nama produk dan harga terlebih dahulu.");
         return;
       }
 
-      w.menu.push({
+      dataMitra.produk.push({
         id: "p_" + Date.now(),
         nama: nama,
         harga: harga,
@@ -439,23 +319,23 @@
       document.getElementById("input-nama").value = "";
       document.getElementById("input-harga").value = "";
       document.getElementById("input-foto").value = "";
-      simpanData();
+
+      simpanKeHP();
+      renderProduk();
     }
 
-    function bukaFormEdit(idProduk) {
-      editProdukId = editProdukId === idProduk ? null : idProduk;
-      renderDaftarProduk();
+    function toggleEdit(id) {
+      editId = editId === id ? null : id;
+      renderProduk();
     }
 
-    function simpanEditProduk(idProduk) {
-      const w = getWarungAktif();
-      if (!w) return;
-      const item = w.menu.find(function(m) { return m.id === idProduk; });
+    function simpanEdit(id) {
+      const item = dataMitra.produk.find(function(p) { return p.id === id; });
       if (!item) return;
 
-      const namaBaru = document.getElementById("edit-nama-" + idProduk).value.trim();
-      const hargaBaru = Number(document.getElementById("edit-harga-" + idProduk).value);
-      const jenisBaru = document.getElementById("edit-jenis-" + idProduk).value;
+      const namaBaru = document.getElementById("edit-nama-" + id).value.trim();
+      const hargaBaru = Number(document.getElementById("edit-harga-" + id).value);
+      const jenisBaru = document.getElementById("edit-jenis-" + id).value;
 
       if (!namaBaru || !hargaBaru || hargaBaru <= 0) {
         alert("Nama produk dan harga harus diisi dengan benar.");
@@ -465,130 +345,82 @@
       item.nama = namaBaru;
       item.harga = hargaBaru;
       item.jenis = jenisBaru;
-      editProdukId = null;
-      simpanData();
+      editId = null;
+
+      simpanKeHP();
+      renderProduk();
     }
 
-    function hapusProduk(idProduk) {
-      const w = getWarungAktif();
-      if (!w) return;
-      if (!confirm("Hapus produk ini dari daftar warung?")) return;
-      w.menu = w.menu.filter(function(m) { return m.id !== idProduk; });
-      if (editProdukId === idProduk) editProdukId = null;
-      simpanData();
+    function hapusProduk(id) {
+      if (!confirm("Hapus produk ini?")) return;
+      dataMitra.produk = dataMitra.produk.filter(function(p) { return p.id !== id; });
+      if (editId === id) editId = null;
+      simpanKeHP();
+      renderProduk();
     }
 
-    function renderWarungSelector() {
-      const sel = document.getElementById("pilih-warung");
-      sel.innerHTML = "";
-      daftarWarung.forEach(function(w) {
-        const opt = document.createElement("option");
-        opt.value = w.id;
-        opt.textContent = w.nama + " (" + w.areaWarung + ")";
-        if (w.id === warungAktifId) opt.selected = true;
-        sel.appendChild(opt);
-      });
+    function kirimDataKeAdmin() {
+      const namaWarung = document.getElementById("nama-warung").value.trim();
+      const lokasiArea = document.getElementById("lokasi-warung").value;
 
-      const aktif = getWarungAktif();
-      if (aktif) {
-        document.getElementById("lokasi-warung").value = aktif.areaWarung;
-        document.getElementById("info-warung-aktif").innerHTML =
-          "<b>" + aktif.nama + "</b> • Lokasi: <b>" + aktif.areaWarung + "</b> • Total produk: <b>" + aktif.menu.length + "</b>";
-        document.getElementById("label-warung-input").textContent = aktif.nama;
+      if (!namaWarung) {
+        alert("Isi Nama Warung terlebih dahulu.");
+        return;
       }
-    }
-
-    function renderDaftarProduk() {
-      const w = getWarungAktif();
-      const el = document.getElementById("daftar-produk");
-      const countEl = document.getElementById("jumlah-produk-warung");
-
-      if (!w) {
-        el.innerHTML = "<span class='hint'>Belum ada warung.</span>";
-        countEl.textContent = "0 produk";
+      if (!lokasiArea) {
+        alert("Pilih Lokasi Area Warung terlebih dahulu.");
+        return;
+      }
+      if (!dataMitra.produk.length) {
+        alert("Tambahkan minimal 1 produk sebelum dikirim.");
         return;
       }
 
-      countEl.textContent = w.menu.length + " produk";
-      if (!w.menu.length) {
-        el.innerHTML = "<span class='hint'>Belum ada produk di warung ini. Silakan tambah di atas.</span>";
+      const daftarTeks = dataMitra.produk.map(function(p, idx) {
+        return (idx + 1) + ". " + p.nama + " (" + p.jenis + ") - " + formatRp(p.harga);
+      }).join("\n");
+
+      const pesan =
+        "Halo Admin, saya ingin mendaftarkan / update data warung mitra:\n\n" +
+        "*Nama Warung:* " + namaWarung + "\n" +
+        "*Lokasi Area:* " + lokasiArea + "\n\n" +
+        "*Daftar Produk:*\n" + daftarTeks;
+
+      window.open("https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(pesan), "_blank");
+    }
+
+    function renderProduk() {
+      const el = document.getElementById("daftar-produk");
+      document.getElementById("jumlah-produk").textContent = dataMitra.produk.length + " produk";
+
+      if (!dataMitra.produk.length) {
+        el.innerHTML = "<span class='hint'>Belum ada produk ditambahkan.</span>";
         return;
       }
 
       el.innerHTML = "";
-      w.menu.forEach(function(m) {
+      dataMitra.produk.forEach(function(p) {
         const card = document.createElement("div");
         card.className = "produk-card";
+        const sedangEdit = editId === p.id;
 
-        const isEditing = editProdukId === m.id;
         card.innerHTML =
           "<div class='produk-top'>" +
             "<div>" +
-              "<div><b>" + m.nama + "</b><span class='badge'>" + m.jenis + "</span></div>" +
-              "<span class='harga'>" + formatRp(m.harga) + "</span>" +
+              "<div><b>" + p.nama + "</b><span class='badge'>" + p.jenis + "</span></div>" +
+              "<span class='harga'>" + formatRp(p.harga) + "</span>" +
             "</div>" +
             "<div class='row' style='margin:0;'>" +
-              "<button type='button' class='btn-blue' onclick=\"bukaFormEdit('" + m.id + "')\">Edit</button>" +
-              "<button type='button' class='btn-red' onclick=\"hapusProduk('" + m.id + "')\">Hapus</button>" +
+              "<button type='button' class='btn-blue' onclick=\"toggleEdit('" + p.id + "')\">Edit</button>" +
+              "<button type='button' class='btn-red' onclick=\"hapusProduk('" + p.id + "')\">Hapus</button>" +
             "</div>" +
           "</div>" +
-          "<div class='edit-box' id='edit-box-" + m.id + "' style='display:" + (isEditing ? "block" : "none") + ";'>" +
+          "<div class='edit-box' style='display:" + (sedangEdit ? "block" : "none") + ";'>" +
             "<label>Nama Produk</label>" +
-            "<input id='edit-nama-" + m.id + "' type='text' value=\"" + m.nama.replace(/"/g, "&quot;") + "\" />" +
+            "<input id='edit-nama-" + p.id + "' type='text' value=\"" + p.nama.replace(/"/g, "&quot;") + "\" />" +
             "<label>Harga (Rp)</label>" +
-            "<input id='edit-harga-" + m.id + "' type='number' min='0' step='500' value='" + m.harga + "' />" +
-            "<label>Jenis</label>" +
-            "<select id='edit-jenis-" + m.id + "'>" +
-              "<option value='makanan'" + (m.jenis === "makanan" ? " selected" : "") + ">Makanan</option>" +
-              "<option value='minuman'" + (m.jenis === "minuman" ? " selected" : "") + ">Minuman</option>" +
-              "<option value='roti'" + (m.jenis === "roti" ? " selected" : "") + ">Roti</option>" +
-            "</select>" +
-            "<div class='row'>" +
-              "<button type='button' class='btn-primary' onclick=\"simpanEditProduk('" + m.id + "')\">Simpan Perubahan</button>" +
-              "<button type='button' class='btn-gray' onclick=\"bukaFormEdit('" + m.id + "')\">Batal</button>" +
-            "</div>" +
-          "</div>";
-
-        el.appendChild(card);
-      });
-    }
-
-    function renderJSON() {
-      document.getElementById("output-json").value = JSON.stringify(daftarWarung, null, 2);
-    }
-
-    function salinJSON() {
-      const ta = document.getElementById("output-json");
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ta.value).then(function() {
-          alert("Data JSON mitra berhasil disalin.");
-        }).catch(function() {
-          document.execCommand("copy");
-          alert("Data JSON mitra berhasil disalin.");
-        });
-      } else {
-        document.execCommand("copy");
-        alert("Data JSON mitra berhasil disalin.");
-      }
-    }
-
-    function resetContohData() {
-      if (!confirm("Kembalikan data mitra ke contoh awal?")) return;
-      daftarWarung = JSON.parse(JSON.stringify(DATA_AWAL));
-      warungAktifId = daftarWarung[0].id;
-      editProdukId = null;
-      simpanData();
-    }
-
-    function renderSemua() {
-      renderWarungSelector();
-      renderDaftarProduk();
-      renderJSON();
-    }
-
-    renderSemua();
-  </script>
-</body>
-</html>
+            "<input id='edit-harga-" + p.id + "' type='number' min='0' step='500' value='" + p.harga + "' />" +
+            "<label>Kategori</label>" +
+            "<select id='edit-jenis-" + p.id + "'>" +
+              "<option value='makanan'" + (p.jenis === "makanan" ? " selected" : "") + ">Makanan</option>" +
+              "<option value='minuman'" + (
