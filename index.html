@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pesan Makanan — Rimbo Ulu</title>
+  <title>Pesan Makanan - Rimbo Ulu</title>
   <style>
     :root {
       --bg: #f4f5f7;
@@ -44,9 +44,8 @@
     }
 
     .hero-pill {
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(4px);
-      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -61,7 +60,7 @@
       border-radius: 16px;
       margin-bottom: 14px;
       box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
-      border: 1px solid rgba(229, 231, 235, 0.7);
+      border: 1px solid #e5e7eb;
     }
 
     .section-title {
@@ -73,10 +72,7 @@
       justify-content: space-between;
     }
 
-    .search-wrap {
-      position: relative;
-      margin-top: 12px;
-    }
+    .search-wrap { margin-top: 12px; }
 
     input.search-input {
       width: 100%;
@@ -95,9 +91,7 @@
       gap: 10px;
       overflow-x: auto;
       padding: 4px 2px 8px 2px;
-      scrollbar-width: none;
     }
-    .resto-list::-webkit-scrollbar { display: none; }
 
     .resto-btn {
       flex: 0 0 165px;
@@ -108,9 +102,7 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
-    .resto-btn:active { transform: scale(0.97); }
     .resto-btn.active {
       border-color: var(--primary);
       background: #fff7ed;
@@ -121,7 +113,7 @@
       display: inline-block;
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #f3f4f6;
       color: #374151;
@@ -132,21 +124,16 @@
       color: var(--primary-dark);
     }
 
-    /* TAMPILAN AREA ELEGAN */
     .area-panel {
       margin-top: 12px;
-      background: linear-gradient(180deg, #fffdfb 0%, #f8fafc 100%);
+      background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       padding: 12px;
     }
 
-    .area-group {
-      margin-bottom: 12px;
-    }
-    .area-group:last-of-type {
-      margin-bottom: 8px;
-    }
+    .area-group { margin-bottom: 12px; }
+    .area-group:last-of-type { margin-bottom: 8px; }
 
     .area-group-header {
       display: flex;
@@ -159,7 +146,6 @@
       font-size: 12px;
       font-weight: 800;
       color: #334155;
-      letter-spacing: 0.2px;
     }
 
     .tarif-pill {
@@ -168,14 +154,8 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
-    .tarif-pill.tier-12 {
-      background: #dcfce7;
-      color: #15803d;
-    }
-    .tarif-pill.tier-15 {
-      background: #ffedd5;
-      color: #c2410c;
-    }
+    .tarif-pill.tier-12 { background: #dcfce7; color: #15803d; }
+    .tarif-pill.tier-15 { background: #ffedd5; color: #c2410c; }
 
     .area-grid {
       display: grid;
@@ -197,7 +177,6 @@
       font-weight: 700;
       cursor: pointer;
       text-align: left;
-      transition: all 0.16s ease;
     }
 
     .area-chip span.sub-rp {
@@ -209,7 +188,7 @@
 
     .area-chip.active {
       border-color: var(--primary);
-      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      background: #ffedd5;
       color: var(--primary-dark);
       box-shadow: 0 3px 8px rgba(234, 88, 12, 0.14);
     }
@@ -249,21 +228,15 @@
       margin-top: 3px;
     }
 
-    button {
-      transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-    button:active { transform: scale(0.96); }
-
     button.action {
       padding: 9px 14px;
       border: none;
       border-radius: 10px;
-      background: linear-gradient(135deg, #16a34a, #15803d);
+      background: #16a34a;
       color: #fff;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
       white-space: nowrap;
     }
 
@@ -293,28 +266,26 @@
       padding: 13px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: #2563eb;
       color: #fff;
       font-weight: 800;
       font-size: 15px;
       width: 100%;
       margin-top: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
 
     button.wa {
       padding: 12px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #16a34a, #15803d);
+      background: #16a34a;
       color: #fff;
       font-weight: 800;
       font-size: 14px;
       width: 100%;
       margin-top: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
     }
 
     button.small {
@@ -364,10 +335,6 @@
       font-size: 14px;
       background: #fff;
       color: var(--text);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
     }
 
     input.note-input {
@@ -419,11 +386,8 @@
       height: 6px;
       border-radius: 999px;
       background: #e5e7eb;
-      transition: background 0.2s ease;
     }
-    .step-dot.done {
-      background: linear-gradient(90deg, #ea580c, #16a34a);
-    }
+    .step-dot.done { background: #16a34a; }
 
     .summary-box {
       background: #f8fafc;
@@ -478,13 +442,195 @@
 </head>
 <body>
 
-  <!-- HEADER / HERO -->
   <div class="hero">
     <div class="hero-top">
       <div>
         <h2 style="margin:0; font-size:20px; font-weight:800;">Pesan Makanan</h2>
         <div style="font-size:12px; opacity:0.92; margin-top:2px;">Antar cepat khusus area Rimbo Ulu</div>
       </div>
-      <span class="hero-pill">📍 Rimbo Ulu</span>
+      <span class="hero-pill">Rimbo Ulu</span>
     </div>
-    <div class
+    <div class="search-wrap">
+      <input id="cari-input" class="search-input" type="text" placeholder="Cari toko atau menu favorit..." oninput="renderHalaman()" />
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="box">
+      <div class="section-title">
+        <span>Pilih Toko</span>
+        <small style="color:var(--muted); font-weight:600; font-size:12px;">Bisa pesan beda toko</small>
+      </div>
+      <div class="resto-list" id="daftar-resto"></div>
+    </div>
+
+    <div class="box">
+      <h3 id="judul-resto" style="margin:0 0 3px 0; font-size:17px;">-</h3>
+      <small id="info-resto" style="color:var(--muted);"></small>
+      <div id="daftar-menu" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="box" id="section-keranjang">
+      <div class="section-title">
+        <span>Keranjang &amp; Checkout</span>
+        <span id="badge-item" class="badge" style="background:#ffedd5; color:var(--primary-dark);">0 item</span>
+      </div>
+
+      <div id="daftar-keranjang"><small style="color:var(--muted);">Keranjang masih kosong.</small></div>
+
+      <div class="area-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14px;">Pilih Area Pengiriman</strong>
+          <span style="font-size:11px; color:var(--muted); font-weight:600;">Kec. Rimbo Ulu</span>
+        </div>
+
+        <div class="area-group">
+          <div class="area-group-header">
+            <span class="area-group-name">Zona Dekat (Unit 8 - 10)</span>
+            <span class="tarif-pill tier-12">Rp12.000</span>
+          </div>
+          <div class="area-grid" id="grid-zona-12"></div>
+        </div>
+
+        <div class="area-group">
+          <div class="area-group-header">
+            <span class="area-group-name">Zona Lanjutan (Unit 11-12 &amp; Sekitarnya)</span>
+            <span class="tarif-pill tier-15">Rp15.000</span>
+          </div>
+          <div class="area-grid" id="grid-zona-15"></div>
+        </div>
+
+        <div class="area-selected-banner">
+          <span>Area aktif: <strong id="banner-area-nama">-</strong></span>
+          <span style="color:#fdba74; font-weight:800;">Ongkir Rp<span id="banner-area-ongkir">0</span></span>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
+        <div class="summary-row"><span>Ongkir (<span id="label-area">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
+        <div class="summary-row" style="font-weight:800; font-size:16px; border-top:1px solid #e2e8f0; padding-top:7px; margin-top:6px;">
+          <span>Total Bayar</span>
+          <span style="color:var(--primary-dark);">Rp<span id="total">0</span></span>
+        </div>
+      </div>
+
+      <label class="field-label" for="nama-pemesan">Nama Pemesan</label>
+      <input id="nama-pemesan" type="text" placeholder="Masukkan nama Anda" />
+
+      <label class="field-label" for="alamat">Detail Alamat (Jalan / No. Rumah / Patokan)</label>
+      <input id="alamat" type="text" placeholder="Contoh: Jl. Melati No. 12, dekat masjid" />
+
+      <label class="field-label" for="metode">Metode Pembayaran</label>
+      <select id="metode">
+        <option value="QRIS">QRIS</option>
+        <option value="E-Wallet">E-Wallet</option>
+        <option value="COD">COD (Bayar di Tempat)</option>
+      </select>
+
+      <button class="primary" onclick="mulaiCheckout()">Checkout Pesanan</button>
+      <p id="pesan-error" style="color:#dc2626; font-weight:700; font-size:13px; margin-top:8px;"></p>
+    </div>
+
+    <div class="box" id="panel-status" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16px;">Status Pesanan</h3>
+        <span class="badge" id="label-status">-</span>
+      </div>
+
+      <div class="stepper" id="stepper-status">
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <p id="detail-pesanan" style="margin:10px 0; font-size:13px; line-height:1.55; color:#374151;"></p>
+
+      <div id="panel-rating" style="display:none; background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:10px;">
+        <strong style="font-size:13px; color:#92400e;">Pesanan diterima! Beri rating:</strong>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button class="star-btn" onclick="beriRating(1)">1 Bintang</button>
+          <button class="star-btn" onclick="beriRating(2)">2 Bintang</button>
+          <button class="star-btn" onclick="beriRating(3)">3 Bintang</button>
+          <button class="star-btn" onclick="beriRating(4)">4 Bintang</button>
+          <button class="star-btn" onclick="beriRating(5)">5 Bintang</button>
+        </div>
+        <div id="info-rating" style="font-size:12px; color:#92400e; margin-top:6px; font-weight:600;"></div>
+      </div>
+
+      <button class="wa" onclick="kirimWhatsApp()">Kirim Pesanan ke WhatsApp</button>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="secondary" style="flex:1;" id="btn-next-status" onclick="majukanStatus()">Simulasi Tahap Berikutnya</button>
+        <button class="secondary" onclick="resetPesanan()">Pesanan Baru</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16px;">Riwayat Pesanan</h3>
+        <button class="danger" onclick="hapusSemuaRiwayat()">Hapus Riwayat</button>
+      </div>
+      <div id="daftar-riwayat" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="floating-bar" id="floating-bar">
+    <div>
+      <div style="font-size:12px; opacity:0.85;"><span id="float-qty">0</span> item dipilih</div>
+      <div style="font-size:15px; font-weight:800;">Total: Rp<span id="float-total">0</span></div>
+    </div>
+    <a href="#section-keranjang">Lihat Keranjang</a>
+  </div>
+
+  <script>
+    const NOMOR_WA_ADMIN = "6281363057072";
+    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v4";
+
+    const AREA_ZONA_12 = ["Unit 8", "Unit 9", "Unit 10"];
+    const AREA_ZONA_15 = ["Unit 11", "Unit 12", "Metro", "Surabaya", "Pematang"];
+
+    const TARIF_RIMBO_ULU = {};
+    AREA_ZONA_12.forEach(function(a) { TARIF_RIMBO_ULU[a] = 12000; });
+    AREA_ZONA_15.forEach(function(a) { TARIF_RIMBO_ULU[a] = 15000; });
+
+    const dataRestoran = [
+      {
+        id: "r1",
+        nama: "Warung Makan Nusantara",
+        kategori: "Masakan Rumahan",
+        menu: [
+          { nama: "Nasi Goreng Spesial", harga: 22000 },
+          { nama: "Ayam Bakar Madu", harga: 28000 },
+          { nama: "Es Teh Manis", harga: 6000 }
+        ]
+      },
+      {
+        id: "r2",
+        nama: "Bakso & Mie Ayam Mas Budi",
+        kategori: "Bakso & Mie",
+        menu: [
+          { nama: "Bakso Urat Jumbo", harga: 20000 },
+          { nama: "Mie Ayam Pangsit", harga: 16000 },
+          { nama: "Es Jeruk Segar", harga: 7000 }
+        ]
+      },
+      {
+        id: "r3",
+        nama: "Geprek & Kopi Santai",
+        kategori: "Ayam & Minuman",
+        menu: [
+          { nama: "Ayam Geprek Sambal Bawang", harga: 18000 },
+          { nama: "Kopi Susu Gula Aren", harga: 15000 },
+          { nama: "Tahu Crispy", harga: 10000 }
+        ]
+      }
+    ];
+
+    let restoAktifId = "r1";
+    let areaAktif = "Unit 9";
+    const keranjangPerToko = {};
+    let ringkasanTerakhir = null;
+    let idPesananAktif = null
