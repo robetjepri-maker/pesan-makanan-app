@@ -100,7 +100,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .box-title {
@@ -120,34 +121,24 @@
       gap: 8px;
       flex-wrap: wrap;
       margin: 6px 0;
+      align-items: center;
     }
 
-    .toko-btn {
-      flex: 1 1 140px;
-      padding: 11px 12px;
-      border: 2px solid var(--border);
-      border-radius: 13px;
-      background: #ffffff;
-      color: var(--text);
+    .mode-btn {
+      padding: 7px 12px;
+      border: 1.5px solid #fed7aa;
+      border-radius: 10px;
+      background: #fff7ed;
+      color: var(--primary-dark);
+      font-size: 12px;
       font-weight: 800;
-      font-size: 13px;
-      text-align: left;
       cursor: pointer;
     }
 
-    .toko-btn.aktif {
+    .mode-btn.aktif {
+      background: var(--primary);
       border-color: var(--primary);
-      background: #fff7ed;
-      color: var(--primary-dark);
-      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.12);
-    }
-
-    .toko-sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 3px;
+      color: #ffffff;
     }
 
     .jenis-btn {
@@ -165,6 +156,53 @@
       background: #111827;
       border-color: #111827;
       color: #ffffff;
+    }
+
+    .preview-warung {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0 12px 0;
+      display: none;
+    }
+
+    .preview-top {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
+
+    .preview-img {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid #fed7aa;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .btn-kunjungi {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 10px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-tutup {
+      padding: 8px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .menu-item {
@@ -189,19 +227,24 @@
       min-width: 0;
     }
 
+    .foto-klik {
+      cursor: pointer;
+    }
+
     .foto-menu {
-      width: 70px;
-      height: 70px;
+      width: 72px;
+      height: 72px;
       border-radius: 12px;
       object-fit: cover;
       background: #f3f4f6;
       border: 1px solid #e5e7eb;
       flex-shrink: 0;
+      display: block;
     }
 
     .foto-placeholder {
-      width: 70px;
-      height: 70px;
+      width: 72px;
+      height: 72px;
       border-radius: 12px;
       background: #fff7ed;
       border: 1px dashed #fdba74;
@@ -214,6 +257,13 @@
       text-align: center;
       padding: 4px;
       flex-shrink: 0;
+    }
+
+    .nama-warung-kecil {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .badge-jenis {
@@ -229,7 +279,7 @@
 
     .badge-makanan { background: #ffedd5; color: #c2410c; }
     .badge-minuman { background: #e0f2fe; color: #0369a1; }
-    .badge-kue_roti { background: #fef3c7; color: #b45309; }
+    .badge-roti { background: #fef3c7; color: #b45309; }
 
     .harga {
       color: var(--primary-dark);
@@ -270,9 +320,7 @@
       font-size: 13px;
     }
 
-    .cart-row:last-child {
-      border-bottom: none;
-    }
+    .cart-row:last-child { border-bottom: none; }
 
     .qty-ctrl {
       display: flex;
@@ -364,7 +412,7 @@
     <div class="hero-top">
       <div>
         <h1 class="hero-title">Pesan Makanan</h1>
-        <div class="hero-sub">Antar cepat khusus area Rimbo Ulu</div>
+        <div class="hero-sub">Semua mitra area Rimbo Ulu</div>
       </div>
       <div class="hero-badges">
         <span class="pill">Rimbo Ulu</span>
@@ -374,27 +422,37 @@
   </div>
 
   <div class="wrap">
-    <div class="box">
-      <div class="box-head">
-        <h2 class="box-title">Pilih Warung</h2>
-        <span class="hint">Klik warung untuk lihat produk</span>
-      </div>
-      <div class="row" id="toko-list"></div>
-    </div>
-
-    <div class="box" id="box-produk-warung">
+    <div class="box" id="box-etalase">
       <div class="box-head">
         <div>
-          <h2 class="box-title" id="nama-toko">-</h2>
-          <span class="hint" id="info-produk-toko">Produk warung terpilih</span>
+          <h2 class="box-title" id="judul-etalase">Semua Menu Mitra</h2>
+          <span class="hint" id="sub-etalase">Tap foto produk untuk lihat warung &amp; produknya</span>
         </div>
+        <button type="button" class="mode-btn aktif" id="btn-mode-semua" onclick="tampilSemuaMitra()">Semua Mitra</button>
       </div>
+
       <div class="row" id="jenis-list">
         <button type="button" class="jenis-btn aktif" data-j="semua" onclick="setJenis('semua')">Semua</button>
         <button type="button" class="jenis-btn" data-j="makanan" onclick="setJenis('makanan')">Makanan</button>
         <button type="button" class="jenis-btn" data-j="minuman" onclick="setJenis('minuman')">Minuman</button>
-        <button type="button" class="jenis-btn" data-j="kue_roti" onclick="setJenis('kue_roti')">Kue/Roti</button>
+        <button type="button" class="jenis-btn" data-j="roti" onclick="setJenis('roti')">Roti</button>
       </div>
+
+      <div class="preview-warung" id="preview-warung">
+        <div class="preview-top">
+          <img id="preview-img" class="preview-img" src="" alt="Preview" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:11px; font-weight:800; color:var(--primary-dark);">PRODUK MILIK WARUNG</div>
+            <div id="preview-nama-warung" style="font-size:15px; font-weight:800; margin-top:2px;">-</div>
+            <div id="preview-info-produk" class="hint" style="margin-top:2px;">-</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px; margin-bottom:0;">
+          <button type="button" class="btn-kunjungi" id="btn-kunjungi-warung" onclick="kunjungiWarungTerpilih()">Kunjungi Warung (Lihat Produknya)</button>
+          <button type="button" class="btn-tutup" onclick="tutupPreviewWarung()">Tutup</button>
+        </div>
+      </div>
+
       <div id="menu-list"></div>
     </div>
 
@@ -446,18 +504,18 @@
 
   <script>
     const WA_ADMIN = "6281363057072";
-    const KEY_RIWAYAT = "riwayat_rimbo_ulu_bagus_v1";
+    const KEY_RIWAYAT = "riwayat_rimbo_ulu_etalase_v1";
     const LABEL_JENIS = {
       makanan: "Makanan",
       minuman: "Minuman",
-      kue_roti: "Kue/Roti"
+      roti: "Roti"
     };
 
+    // jenis: "makanan", "minuman", atau "roti"
     const TOKO = [
       {
         id: "t1",
         nama: "Warung Nusantara",
-        catatanToko: "3 produk • Nasi, Minuman & Roti",
         menu: [
           {
             nama: "Nasi Goreng",
@@ -472,17 +530,16 @@
             foto: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&auto=format&fit=crop"
           },
           {
-            nama: "Roti Bakar",
+            nama: "Roti Bakar Coklat",
             harga: 14000,
-            jenis: "kue_roti",
+            jenis: "roti",
             foto: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=300&auto=format&fit=crop"
           }
         ]
       },
       {
         id: "t2",
-        nama: "Bakso & Kue Mas Budi",
-        catatanToko: "3 produk • Bakso, Es & Donat",
+        nama: "Bakso & Roti Mas Budi",
         menu: [
           {
             nama: "Bakso Jumbo",
@@ -497,27 +554,36 @@
             foto: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=300&auto=format&fit=crop"
           },
           {
-            nama: "Donat Gula",
+            nama: "Roti Sisir Mentega",
             harga: 12000,
-            jenis: "kue_roti",
+            jenis: "roti",
             foto: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&auto=format&fit=crop"
           }
         ]
       }
     ];
 
-    let tokoAktif = "t1";
+    let modeWarungId = null; // null = semua mitra, string id = khusus 1 warung
     let jenisAktif = "semua";
+    let itemPreviewAktif = null;
     const keranjang = {};
 
-    function pilihWarung(idToko, harusScroll) {
-      tokoAktif = idToko;
-      renderToko();
-      renderMenu();
-      if (harusScroll) {
-        const box = document.getElementById("box-produk-warung");
-        if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    function getSemuaProdukGabungan() {
+      const hasil = [];
+      TOKO.forEach(function(toko) {
+        toko.menu.forEach(function(m) {
+          hasil.push({
+            idToko: toko.id,
+            namaToko: toko.nama,
+            totalProdukToko: toko.menu.length,
+            nama: m.nama,
+            harga: m.harga,
+            jenis: m.jenis || "makanan",
+            foto: m.foto || ""
+          });
+        });
+      });
+      return hasil;
     }
 
     function setJenis(j) {
@@ -525,84 +591,137 @@
       document.querySelectorAll("#jenis-list button").forEach(function(b) {
         b.classList.toggle("aktif", b.dataset.j === j);
       });
-      renderMenu();
+      renderEtalase();
     }
 
-    function renderToko() {
-      const el = document.getElementById("toko-list");
-      el.innerHTML = "";
-      TOKO.forEach(function(t) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "toko-btn" + (t.id === tokoAktif ? " aktif" : "");
-        b.innerHTML = "<div>" + t.nama + "</div><span class='toko-sub'>" + t.catatanToko + "</span>";
-        b.onclick = function() {
-          pilihWarung(t.id, true);
-        };
-        el.appendChild(b);
-      });
+    function tampilSemuaMitra() {
+      modeWarungId = null;
+      tutupPreviewWarung();
+      renderEtalase();
     }
 
-    function buatFotoMenu(m) {
-      if (!m.foto) {
+    function bukaPreviewWarung(item) {
+      itemPreviewAktif = item;
+      const box = document.getElementById("preview-warung");
+      const img = document.getElementById("preview-img");
+      document.getElementById("preview-nama-warung").textContent = item.namaToko;
+      document.getElementById("preview-info-produk").textContent =
+        "Dari foto: " + item.nama + " • Punya " + item.totalProdukToko + " produk";
+
+      if (item.foto) {
+        img.src = item.foto;
+        img.style.display = "block";
+        img.onerror = function() { img.style.display = "none"; };
+      } else {
+        img.style.display = "none";
+      }
+
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function tutupPreviewWarung() {
+      itemPreviewAktif = null;
+      document.getElementById("preview-warung").style.display = "none";
+    }
+
+    function kunjungiWarungTerpilih() {
+      if (!itemPreviewAktif) return;
+      modeWarungId = itemPreviewAktif.idToko;
+      tutupPreviewWarung();
+      renderEtalase();
+      document.getElementById("box-etalase").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function buatFotoMenu(item) {
+      const wrap = document.createElement("div");
+      wrap.className = "foto-klik";
+      wrap.title = "Klik untuk lihat warung " + item.namaToko;
+      wrap.onclick = function() { bukaPreviewWarung(item); };
+
+      if (!item.foto) {
         const ph = document.createElement("div");
         ph.className = "foto-placeholder";
-        ph.textContent = LABEL_JENIS[m.jenis] || "Menu";
-        return ph;
+        ph.textContent = (LABEL_JENIS[item.jenis] || "Menu") + "\n(Klik)";
+        wrap.appendChild(ph);
+        return wrap;
       }
+
       const img = document.createElement("img");
       img.className = "foto-menu";
-      img.src = m.foto;
-      img.alt = m.nama;
+      img.src = item.foto;
+      img.alt = item.nama;
       img.loading = "lazy";
       img.onerror = function() {
         const ph = document.createElement("div");
         ph.className = "foto-placeholder";
-        ph.textContent = LABEL_JENIS[m.jenis] || "Menu";
+        ph.textContent = (LABEL_JENIS[item.jenis] || "Menu") + "\n(Klik)";
         img.replaceWith(ph);
       };
-      return img;
+      wrap.appendChild(img);
+      return wrap;
     }
 
-    function renderMenu() {
-      const t = TOKO.find(function(x) { return x.id === tokoAktif; }) || TOKO[0];
-      document.getElementById("nama-toko").textContent = t.nama;
+    function renderEtalase() {
+      const semua = getSemuaProdukGabungan();
+      const warungKhusus = modeWarungId
+        ? TOKO.find(function(t) { return t.id === modeWarungId; })
+        : null;
 
-      const listFiltered = t.menu.filter(function(m) {
-        return jenisAktif === "semua" || m.jenis === jenisAktif;
+      const judulEl = document.getElementById("judul-etalase");
+      const subEl = document.getElementById("sub-etalase");
+      const btnSemua = document.getElementById("btn-mode-semua");
+
+      if (warungKhusus) {
+        judulEl.textContent = "Warung: " + warungKhusus.nama;
+        subEl.textContent = "Menampilkan semua produk milik " + warungKhusus.nama;
+        btnSemua.classList.remove("aktif");
+        btnSemua.textContent = "Semua Mitra";
+      } else {
+        judulEl.textContent = "Semua Menu Mitra";
+        subEl.textContent = "Tap foto produk untuk munculkan Kunjungi Warung";
+        btnSemua.classList.add("aktif");
+        btnSemua.textContent = "Semua Mitra";
+      }
+
+      const list = semua.filter(function(item) {
+        const cocokWarung = !modeWarungId || item.idToko === modeWarungId;
+        const cocokJenis = jenisAktif === "semua" || item.jenis === jenisAktif;
+        return cocokWarung && cocokJenis;
       });
-      document.getElementById("info-produk-toko").textContent =
-        "Menampilkan " + listFiltered.length + " dari " + t.menu.length + " produk di " + t.nama;
 
       const el = document.getElementById("menu-list");
       el.innerHTML = "";
 
-      if (!listFiltered.length) {
-        el.innerHTML = "<span class='hint'>Belum ada produk di kategori ini untuk warung terpilih.</span>";
+      if (!list.length) {
+        el.innerHTML = "<span class='hint'>Belum ada produk untuk kategori ini.</span>";
         return;
       }
 
-      listFiltered.forEach(function(m) {
+      list.forEach(function(item) {
         const div = document.createElement("div");
         div.className = "menu-item";
 
         const kiri = document.createElement("div");
         kiri.className = "menu-kiri";
 
-        const labelJenis = LABEL_JENIS[m.jenis] || "Menu";
+        const labelJenis = LABEL_JENIS[item.jenis] || "Makanan";
         const info = document.createElement("div");
         info.innerHTML =
-          "<div><b>" + m.nama + "</b><span class='badge-jenis badge-" + m.jenis + "'>" + labelJenis + "</span></div>" +
-          "<span class='harga'>Rp" + m.harga.toLocaleString("id-ID") + "</span>";
+          "<div><b>" + item.nama + "</b><span class='badge-jenis badge-" + item.jenis + "'>" + labelJenis + "</span></div>" +
+          "<div class='nama-warung-kecil'>Warung: " + item.namaToko + "</div>" +
+          "<span class='harga'>Rp" + item.harga.toLocaleString("id-ID") + "</span>";
 
-        kiri.appendChild(buatFotoMenu(m));
+        kiri.appendChild(buatFotoMenu(item));
         kiri.appendChild(info);
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-tambah";
         btn.textContent = "+ Tambah";
-        btn.onclick = function() { ubahItem(t.id, t.nama, m.nama, m.harga, 1); };
+        btn.onclick = function() {
+          ubahItem(item.idToko, item.namaToko, item.nama, item.harga, 1);
+        };
 
         div.appendChild(kiri);
         div.appendChild(btn);
@@ -641,7 +760,9 @@
         row.className = "cart-row";
 
         const kiri = document.createElement("div");
-        kiri.innerHTML = "<b>" + i.nama + "</b> <span class='hint'>(" + i.toko + ")</span><br><span class='hint'>x" + i.qty + " = Rp" + (i.harga * i.qty).toLocaleString("id-ID") + "</span>";
+        kiri.innerHTML =
+          "<b>" + i.nama + "</b> <span class='hint'>(" + i.toko + ")</span><br>" +
+          "<span class='hint'>x" + i.qty + " = Rp" + (i.harga * i.qty).toLocaleString("id-ID") + "</span>";
 
         const ctrl = document.createElement("div");
         ctrl.className = "qty-ctrl";
@@ -743,8 +864,7 @@
       }).join("");
     }
 
-    renderToko();
-    renderMenu();
+    renderEtalase();
     renderKeranjang();
     renderRiwayat();
   </script>
