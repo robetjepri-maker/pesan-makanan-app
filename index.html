@@ -8,12 +8,13 @@
     body { font-family: sans-serif; margin: 16px; background: #f3f4f6; color: #111827; }
     .box { background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .resto-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .resto-btn { flex: 1; min-width: 140px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
+    .resto-btn { flex: 1; min-width: 145px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
     .resto-btn.active { border-color: #16a34a; background: #f0fdf4; }
     .card { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
     .card:last-child { border-bottom: none; }
     button.action { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; cursor: pointer; }
     button.secondary { padding: 8px 12px; border: none; border-radius: 8px; background: #4b5563; color: #fff; font-weight: bold; cursor: pointer; }
+    button.gps { padding: 8px 12px; border: none; border-radius: 8px; background: #0f766e; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; margin-bottom: 10px; }
     button.danger { padding: 6px 10px; border: none; border-radius: 8px; background: #dc2626; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
     button.primary { padding: 11px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.wa { padding: 11px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
@@ -22,6 +23,7 @@
     button.star-btn.active { background: #fef08a; border-color: #eab308; }
     input, select { width: 100%; padding: 9px; margin-top: 6px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
     input.note-input { padding: 6px 8px; margin: 6px 0 0 0; font-size: 12px; background: #f9fafb; }
+    .toko-group { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fafafa; }
     .cart-item { border-bottom: 1px dashed #e5e7eb; padding: 8px 0; }
     .cart-item:last-child { border-bottom: none; }
     .cart-top { display: flex; justify-content: space-between; align-items: center; }
@@ -32,28 +34,40 @@
 </head>
 <body>
 
-  <!-- 1. HALAMAN UTAMA / PILIH RESTORAN -->
+  <!-- 1. HALAMAN UTAMA / PILIH TOKO -->
   <div class="box">
     <h2 style="margin:0 0 8px 0;">Pesan Makanan</h2>
-    <input id="cari-input" type="text" placeholder="Cari restoran atau menu..." oninput="renderHalaman()" />
+    <input id="cari-input" type="text" placeholder="Cari toko atau menu..." oninput="renderHalaman()" />
     <div class="resto-list" id="daftar-resto"></div>
   </div>
 
-  <!-- 2. HALAMAN MENU RESTORAN TERPILIH -->
+  <!-- 2. HALAMAN MENU TOKO TERPILIH -->
   <div class="box">
     <h3 id="judul-resto" style="margin:0 0 4px 0;">-</h3>
     <small id="info-resto" style="color:#6b7280;"></small>
     <div id="daftar-menu" style="margin-top:8px;"></div>
   </div>
 
-  <!-- 3. KERANJANG & CHECKOUT -->
+  <!-- 3. KERANJANG MULTI-TOKO & CHECKOUT -->
   <div class="box">
     <h3 style="margin-top:0;">Keranjang &amp; Checkout</h3>
     <div id="daftar-keranjang"><small style="color:#6b7280;">Keranjang masih kosong.</small></div>
 
-    <div style="border-top:1px solid #e5e7eb; padding-top:8px; margin-top:8px;">
+    <label for="jarak-km" style="display:block; margin-top:10px;"><strong>Jarak Pengiriman (km)</strong></label>
+    <select id="jarak-km" onchange="renderKeranjang()">
+      <option value="1">≤ 1 km (Dekat)</option>
+      <option value="2" selected>2 km</option>
+      <option value="3">3 km</option>
+      <option value="5">5 km</option>
+      <option value="7">7 km</option>
+      <option value="10">10 km</option>
+    </select>
+    <button type="button" class="gps" onclick="deteksiJarakGPS()">Deteksi Jarak Otomatis (GPS)</button>
+    <div id="info-gps" style="font-size:12px; color:#0f766e; margin-bottom:8px;"></div>
+
+    <div style="border-top:1px solid #e5e7eb; padding-top:8px; margin-top:4px;">
       <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
-      <div class="summary-row"><span>Ongkos Kirim</span><span>Rp<span id="ongkir">0</span></span></div>
+      <div class="summary-row"><span>Ongkos Kirim (<span id="label-jarak">2</span> km)</span><span>Rp<span id="ongkir">0</span></span></div>
       <div class="summary-row" style="font-weight:bold; font-size:16px;"><span>Total Bayar</span><span>Rp<span id="total">0</span></span></div>
     </div>
 
@@ -111,14 +125,19 @@
 
   <script>
     const NOMOR_WA_ADMIN = "6281363057072";
-    const STORAGE_KEY = "riwayat_pesanan_makanan_v3";
+    const STORAGE_KEY = "riwayat_pesanan_makanan_v4";
 
+    // Tarif ongkir: ongkirDasar + (tarifPerKm * jarakKm)
+    // Koordinat (lat, lng) dipakai jika tombol "Deteksi Jarak Otomatis (GPS)" ditekan
     const dataRestoran = [
       {
         id: "r1",
         nama: "Warung Makan Nusantara",
         kategori: "Masakan Rumahan",
-        ongkir: 5000,
+        ongkirDasar: 3000,
+        tarifPerKm: 2000,
+        lat: -1.4725,
+        lng: 102.4512,
         menu: [
           { nama: "Nasi Goreng Spesial", harga: 22000 },
           { nama: "Ayam Bakar Madu", harga: 28000 },
@@ -129,7 +148,10 @@
         id: "r2",
         nama: "Bakso & Mie Ayam Mas Budi",
         kategori: "Bakso & Mie",
-        ongkir: 7000,
+        ongkirDasar: 4000,
+        tarifPerKm: 2000,
+        lat: -1.4780,
+        lng: 102.4560,
         menu: [
           { nama: "Bakso Urat Jumbo", harga: 20000 },
           { nama: "Mie Ayam Pangsit", harga: 16000 },
@@ -140,7 +162,10 @@
         id: "r3",
         nama: "Geprek & Kopi Santai",
         kategori: "Ayam & Minuman",
-        ongkir: 8000,
+        ongkirDasar: 4000,
+        tarifPerKm: 2500,
+        lat: -1.4690,
+        lng: 102.4470,
         menu: [
           { nama: "Ayam Geprek Sambal Bawang", harga: 18000 },
           { nama: "Kopi Susu Gula Aren", harga: 15000 },
@@ -150,7 +175,8 @@
     ];
 
     let restoAktifId = "r1";
-    const keranjang = {};
+    // Struktur: { [idToko]: { [namaMenu]: { harga, qty, catatan } } }
+    const keranjangPerToko = {};
     let ringkasanTerakhir = null;
     let idPesananAktif = null;
     let ratingAktif = 0;
@@ -164,8 +190,64 @@
     ];
     let indexStatus = 0;
 
+    function getRestoById(id) {
+      return dataRestoran.find(r => r.id === id) || dataRestoran[0];
+    }
+
     function getRestoAktif() {
-      return dataRestoran.find(r => r.id === restoAktifId) || dataRestoran[0];
+      return getRestoById(restoAktifId);
+    }
+
+    function hitungOngkirToko(resto, jarakKm) {
+      const km = Math.max(1, Number(jarakKm) || 1);
+      return resto.ongkirDasar + (resto.tarifPerKm * km);
+    }
+
+    function getTokoDenganPesanan() {
+      return dataRestoran.filter(r => {
+        const items = keranjangPerToko[r.id];
+        return items && Object.keys(items).length > 0;
+      });
+    }
+
+    function hitungJarakKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function deteksiJarakGPS() {
+      const infoEl = document.getElementById("info-gps");
+      if (!navigator.geolocation) {
+        infoEl.textContent = "Browser tidak mendukung GPS. Silakan pilih jarak manual.";
+        return;
+      }
+      infoEl.textContent = "Mencari lokasi GPS...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          const tokoAcuan = getTokoDenganPesanan()[0] || getRestoAktif();
+          const jarakAktual = hitungJarakKm(latitude, longitude, tokoAcuan.lat, tokoAcuan.lng);
+          const jarakBulat = Math.min(10, Math.max(1, Math.ceil(jarakAktual)));
+
+          const selectJarak = document.getElementById("jarak-km");
+          const opsiTerdekat = Array.from(selectJarak.options).reduce((prev, curr) =>
+            Math.abs(Number(curr.value) - jarakBulat) < Math.abs(Number(prev.value) - jarakBulat) ? curr : prev
+          );
+          selectJarak.value = opsiTerdekat.value;
+          infoEl.textContent = `Perkiraan jarak ke ${tokoAcuan.nama}: ±${jarakAktual.toFixed(1)} km → diset ke ${opsiTerdekat.value} km.`;
+          renderKeranjang();
+        },
+        () => {
+          infoEl.textContent = "Izin lokasi ditolak/gagal. Silakan pilih jarak manual.";
+        }
+      );
     }
 
     function ambilRiwayat() {
@@ -195,16 +277,18 @@
       el.innerHTML = riwayat.map(item => {
         const ringkasMenu = item.items.map(i => {
           const note = i.catatan ? ` <em>(${i.catatan})</em>` : "";
-          return `${i.nama} x${i.qty}${note}`;
+          const tokoTag = i.toko ? `[${i.toko}] ` : "";
+          return `${tokoTag}${i.nama} x${i.qty}${note}`;
         }).join(", ");
         const ratingTeks = item.rating ? ` • Rating: ${item.rating} ★` : "";
+        const tokoJudul = item.daftarToko ? item.daftarToko.join(" + ") : item.restoran;
         return `
           <div class="history-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${item.restoran}</strong>
+              <strong>${tokoJudul}</strong>
               <span class="badge" style="font-size:11px; padding:2px 8px;">${item.status}</span>
             </div>
-            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan}${ratingTeks}</div>
+            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan} • Jarak: ${item.jarakKm} km${ratingTeks}</div>
             <div>${ringkasMenu}</div>
             <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</div>
             <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
@@ -231,11 +315,7 @@
     }
 
     function pilihRestoran(id) {
-      if (restoAktifId !== id) {
-        for (const key of Object.keys(keranjang)) delete keranjang[key];
-        restoAktifId = id;
-        renderKeranjang();
-      }
+      restoAktifId = id;
       renderHalaman();
     }
 
@@ -249,19 +329,23 @@
         const cocokMenu = r.menu.some(m => m.nama.toLowerCase().includes(kataKunci));
         if (kataKunci && !cocokResto && !cocokMenu) return;
 
+        const jumlahItemToko = Object.values(keranjangPerToko[r.id] || {}).reduce((s, i) => s + i.qty, 0);
+        const infoKeranjang = jumlahItemToko > 0 ? ` • <strong>${jumlahItemToko} item</strong>` : "";
+
         const btn = document.createElement("button");
         btn.className = "resto-btn" + (r.id === restoAktifId ? " active" : "");
         btn.onclick = () => pilihRestoran(r.id);
         btn.innerHTML = `
           <strong style="font-size:14px;">${r.nama}</strong><br>
-          <small style="color:#6b7280;">${r.kategori} • Ongkir Rp${r.ongkir.toLocaleString("id-ID")}</small>
+          <small style="color:#6b7280;">${r.kategori} • Dasar Rp${r.ongkirDasar.toLocaleString("id-ID")} + Rp${r.tarifPerKm.toLocaleString("id-ID")}/km${infoKeranjang}</small>
         `;
         restoContainer.appendChild(btn);
       });
 
       const resto = getRestoAktif();
       document.getElementById("judul-resto").textContent = resto.nama;
-      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir Rp${resto.ongkir.toLocaleString("id-ID")}`;
+      document.getElementById("info-resto").textContent =
+        `${resto.kategori} • Ongkir: Rp${resto.ongkirDasar.toLocaleString("id-ID")} + Rp${resto.tarifPerKm.toLocaleString("id-ID")}/km`;
 
       const menuContainer = document.getElementById("daftar-menu");
       menuContainer.innerHTML = "";
@@ -276,7 +360,7 @@
               <strong>${m.nama}</strong><br>
               <small>Rp${m.harga.toLocaleString("id-ID")}</small>
             </div>
-            <button class="action" onclick="ubahQty('${m.nama}', ${m.harga}, 1)">+ Tambah</button>
+            <button class="action" onclick="ubahQty('${resto.id}', '${m.nama}', ${m.harga}, 1)">+ Tambah</button>
           `;
           menuContainer.appendChild(div);
         });
@@ -284,21 +368,30 @@
       renderKeranjang();
     }
 
-    function ubahQty(nama, harga, delta) {
-      if (!keranjang[nama]) {
+    function ubahQty(idToko, nama, harga, delta) {
+      if (!keranjangPerToko[idToko]) {
+        keranjangPerToko[idToko] = {};
+      }
+      const keranjangToko = keranjangPerToko[idToko];
+
+      if (!keranjangToko[nama]) {
         if (delta <= 0) return;
-        keranjang[nama] = { harga, qty: 0, catatan: "" };
+        keranjangToko[nama] = { harga, qty: 0, catatan: "" };
       }
-      keranjang[nama].qty += delta;
-      if (keranjang[nama].qty <= 0) {
-        delete keranjang[nama];
+      keranjangToko[nama].qty += delta;
+      if (keranjangToko[nama].qty <= 0) {
+        delete keranjangToko[nama];
       }
-      renderKeranjang();
+      if (Object.keys(keranjangToko).length === 0) {
+        delete keranjangPerToko[idToko];
+      }
+
+      renderHalaman();
     }
 
-    function ubahCatatan(nama, nilai) {
-      if (keranjang[nama]) {
-        keranjang[nama].catatan = nilai;
+    function ubahCatatan(idToko, nama, nilai) {
+      if (keranjangPerToko[idToko] && keranjangPerToko[idToko][nama]) {
+        keranjangPerToko[idToko][nama].catatan = nilai;
       }
     }
 
@@ -307,11 +400,13 @@
       const subEl = document.getElementById("subtotal");
       const ongkirEl = document.getElementById("ongkir");
       const totalEl = document.getElementById("total");
-      const entries = Object.entries(keranjang);
-      const ongkirAktif = getRestoAktif().ongkir;
+      const labelJarak = document.getElementById("label-jarak");
+      const jarakKm = Number(document.getElementById("jarak-km").value) || 1;
+      labelJarak.textContent = jarakKm;
 
-      if (entries.length === 0) {
-        el.innerHTML = '<small style="color:#6b7280;">Keranjang masih kosong.</small>';
+      const tokoAktif = getTokoDenganPesanan();
+      if (tokoAktif.length === 0) {
+        el.innerHTML = '<small style="color:#6b7280;">Keranjang masih kosong. Pilih menu dari satu atau beberapa toko.</small>';
         subEl.textContent = "0";
         ongkirEl.textContent = "0";
         totalEl.textContent = "0";
@@ -320,30 +415,50 @@
 
       let html = "";
       let subtotal = 0;
-      for (const [nama, item] of entries) {
-        const sub = item.harga * item.qty;
-        subtotal += sub;
-        const safeCatatan = (item.catatan || "").replace(/"/g, "&quot;");
-        html += `
-          <div class="cart-item">
-            <div class="cart-top">
-              <div>
-                <strong>${nama}</strong><br>
-                <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+      let totalOngkir = 0;
+
+      tokoAktif.forEach(toko => {
+        const items = Object.entries(keranjangPerToko[toko.id]);
+        const ongkirToko = hitungOngkirToko(toko, jarakKm);
+        totalOngkir += ongkirToko;
+
+        let itemHtml = "";
+        items.forEach(([nama, item]) => {
+          const sub = item.harga * item.qty;
+          subtotal += sub;
+          const safeCatatan = (item.catatan || "").replace(/"/g, "&quot;");
+          itemHtml += `
+            <div class="cart-item">
+              <div class="cart-top">
+                <div>
+                  <strong>${nama}</strong><br>
+                  <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+                </div>
+                <div>
+                  <button class="small" style="background:#4b5563;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, -1)">-</button>
+                  <button class="small" style="background:#16a34a;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, 1)">+</button>
+                </div>
               </div>
-              <div>
-                <button class="small" style="background:#4b5563;" onclick="ubahQty('${nama}', ${item.harga}, -1)">-</button>
-                <button class="small" style="background:#16a34a;" onclick="ubahQty('${nama}', ${item.harga}, 1)">+</button>
-              </div>
+              <input class="note-input" type="text" placeholder="Catatan (misal: tidak pedas, es dipisah)..." value="${safeCatatan}" oninput="ubahCatatan('${toko.id}', '${nama}', this.value)" />
             </div>
-            <input class="note-input" type="text" placeholder="Catatan (misal: tidak pedas, es dipisah)..." value="${safeCatatan}" oninput="ubahCatatan('${nama}', this.value)" />
+          `;
+        });
+
+        html += `
+          <div class="toko-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>${toko.nama}</strong>
+              <small style="color:#4b5563;">Ongkir ${jarakKm} km: Rp${ongkirToko.toLocaleString("id-ID")}</small>
+            </div>
+            ${itemHtml}
           </div>
         `;
-      }
-      const total = subtotal + ongkirAktif;
+      });
+
+      const total = subtotal + totalOngkir;
       el.innerHTML = html;
       subEl.textContent = subtotal.toLocaleString("id-ID");
-      ongkirEl.textContent = ongkirAktif.toLocaleString("id-ID");
+      ongkirEl.textContent = totalOngkir.toLocaleString("id-ID");
       totalEl.textContent = total.toLocaleString("id-ID");
     }
 
@@ -352,9 +467,10 @@
       const namaPemesan = document.getElementById("nama-pemesan").value.trim();
       const alamat = document.getElementById("alamat").value.trim();
       const metode = document.getElementById("metode").value;
-      const entries = Object.entries(keranjang);
+      const jarakKm = Number(document.getElementById("jarak-km").value) || 1;
+      const tokoAktif = getTokoDenganPesanan();
 
-      if (entries.length === 0) {
+      if (tokoAktif.length === 0) {
         errEl.textContent = "Pilih minimal 1 menu sebelum checkout.";
         return;
       }
@@ -364,22 +480,37 @@
       }
 
       errEl.textContent = "";
-      const resto = getRestoAktif();
-      const ongkir = resto.ongkir;
-      const subtotal = entries.reduce((s, [, i]) => s + i.harga * i.qty, 0);
+      let subtotal = 0;
+      let ongkir = 0;
+      const semuaItems = [];
+
+      tokoAktif.forEach(toko => {
+        const ongkirToko = hitungOngkirToko(toko, jarakKm);
+        ongkir += ongkirToko;
+        Object.entries(keranjangPerToko[toko.id]).forEach(([nama, item]) => {
+          const sub = item.harga * item.qty;
+          subtotal += sub;
+          semuaItems.push({
+            toko: toko.nama,
+            nama,
+            qty: item.qty,
+            subtotal: sub,
+            catatan: (item.catatan || "").trim()
+          });
+        });
+      });
+
       const total = subtotal + ongkir;
+      const daftarToko = tokoAktif.map(t => t.nama);
 
       ringkasanTerakhir = {
-        restoran: resto.nama,
+        daftarToko,
+        restoran: daftarToko.join(" + "),
         namaPemesan,
         alamat,
         metode,
-        items: entries.map(([nama, item]) => ({
-          nama,
-          qty: item.qty,
-          subtotal: item.harga * item.qty,
-          catatan: (item.catatan || "").trim()
-        })),
+        jarakKm,
+        items: semuaItems,
         subtotal,
         ongkir,
         total
@@ -408,7 +539,7 @@
       document.getElementById("panel-status").style.display = "block";
       document.getElementById("btn-next-status").disabled = false;
       document.getElementById("detail-pesanan").textContent =
-        `Restoran: ${resto.nama} | Pemesan: ${namaPemesan} | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Tujuan: ${alamat}`;
+        `Toko: ${daftarToko.join(", ")} | Pemesan: ${namaPemesan} | Jarak: ${jarakKm} km | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Tujuan: ${alamat}`;
       tampilkanStatus();
     }
 
@@ -424,20 +555,26 @@
     function kirimWhatsApp() {
       if (!ringkasanTerakhir) return;
       const r = ringkasanTerakhir;
-      const daftarItemTeks = r.items
-        .map(i => {
-          const note = i.catatan ? ` [${i.catatan}]` : "";
-          return `- ${i.nama} x${i.qty}${note} (Rp${i.subtotal.toLocaleString("id-ID")})`;
-        })
+
+      // Kelompokkan daftar item per toko di pesan WA
+      const perTokoMap = {};
+      r.items.forEach(i => {
+        const namaToko = i.toko || r.restoran;
+        if (!perTokoMap[namaToko]) perTokoMap[namaToko] = [];
+        const note = i.catatan ? ` [${i.catatan}]` : "";
+        perTokoMap[namaToko].push(`  - ${i.nama} x${i.qty}${note} (Rp${i.subtotal.toLocaleString("id-ID")})`);
+      });
+
+      const rincianPesananTeks = Object.entries(perTokoMap)
+        .map(([toko, baris]) => `*${toko}:*\n${baris.join("\n")}`)
         .join("\n");
 
       const pesan =
 `Halo, saya ingin memesan makanan:
 
-*Restoran:* ${r.restoran}
-*Pesanan:*
-${daftarItemTeks}
+${rincianPesananTeks}
 
+*Jarak:* ${r.jarakKm} km
 *Subtotal:* Rp${r.subtotal.toLocaleString("id-ID")}
 *Ongkir:* Rp${r.ongkir.toLocaleString("id-ID")}
 *Total Bayar:* Rp${r.total.toLocaleString("id-ID")}
@@ -471,11 +608,12 @@ ${daftarItemTeks}
     }
 
     function resetPesanan() {
-      for (const key of Object.keys(keranjang)) delete keranjang[key];
+      for (const key of Object.keys(keranjangPerToko)) delete keranjangPerToko[key];
       ringkasanTerakhir = null;
       idPesananAktif = null;
       ratingAktif = 0;
-      renderKeranjang();
+      document.getElementById("info-gps").textContent = "";
+      renderHalaman();
       document.getElementById("nama-pemesan").value = "";
       document.getElementById("alamat").value = "";
       document.getElementById("panel-status").style.display = "none";
