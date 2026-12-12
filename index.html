@@ -132,6 +132,105 @@
       color: var(--primary-dark);
     }
 
+    /* TAMPILAN AREA ELEGAN */
+    .area-panel {
+      margin-top: 12px;
+      background: linear-gradient(180deg, #fffdfb 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .area-group {
+      margin-bottom: 12px;
+    }
+    .area-group:last-of-type {
+      margin-bottom: 8px;
+    }
+
+    .area-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .area-group-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      letter-spacing: 0.2px;
+    }
+
+    .tarif-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tarif-pill.tier-12 {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .tarif-pill.tier-15 {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .area-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .area-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 11px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .area-chip span.sub-rp {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .area-chip.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      color: var(--primary-dark);
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.14);
+    }
+
+    .area-chip.active span.sub-rp {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .area-selected-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111827;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
     .card {
       display: flex;
       justify-content: space-between;
@@ -331,7 +430,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px 12px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .summary-row {
@@ -388,596 +487,4 @@
       </div>
       <span class="hero-pill">📍 Rimbo Ulu</span>
     </div>
-    <div class="search-wrap">
-      <input id="cari-input" class="search-input" type="text" placeholder="🔍 Cari toko atau menu favorit..." oninput="renderHalaman()" />
-    </div>
-  </div>
-
-  <div class="container">
-    <!-- 1. PILIH TOKO -->
-    <div class="box">
-      <div class="section-title">
-        <span>Pilih Toko</span>
-        <small style="color:var(--muted); font-weight:600; font-size:12px;">Bisa pesan beda toko</small>
-      </div>
-      <div class="resto-list" id="daftar-resto"></div>
-    </div>
-
-    <!-- 2. MENU TOKO TERPILIH -->
-    <div class="box">
-      <h3 id="judul-resto" style="margin:0 0 3px 0; font-size:17px;">-</h3>
-      <small id="info-resto" style="color:var(--muted);"></small>
-      <div id="daftar-menu" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- 3. KERANJANG MULTI-TOKO & CHECKOUT -->
-    <div class="box" id="section-keranjang">
-      <div class="section-title">
-        <span>Keranjang &amp; Checkout</span>
-        <span id="badge-item" class="badge" style="background:#ffedd5; color:var(--primary-dark);">0 item</span>
-      </div>
-
-      <div id="daftar-keranjang"><small style="color:var(--muted);">Keranjang masih kosong.</small></div>
-
-      <label class="field-label" for="area-rimbo-ulu">Pilih Area (Rimbo Ulu)</label>
-      <select id="area-rimbo-ulu" onchange="renderKeranjang()"></select>
-
-      <div class="summary-box">
-        <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
-        <div class="summary-row"><span>Ongkir (<span id="label-area">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
-        <div class="summary-row" style="font-weight:800; font-size:16px; border-top:1px solid #e2e8f0; padding-top:7px; margin-top:6px;">
-          <span>Total Bayar</span>
-          <span style="color:var(--primary-dark);">Rp<span id="total">0</span></span>
-        </div>
-      </div>
-
-      <label class="field-label" for="nama-pemesan">Nama Pemesan</label>
-      <input id="nama-pemesan" type="text" placeholder="Masukkan nama Anda" />
-
-      <label class="field-label" for="alamat">Detail Alamat (Jalan / No. Rumah / Patokan)</label>
-      <input id="alamat" type="text" placeholder="Contoh: Jl. Melati No. 12, dekat masjid" />
-
-      <label class="field-label" for="metode">Metode Pembayaran</label>
-      <select id="metode">
-        <option value="QRIS">QRIS</option>
-        <option value="E-Wallet">E-Wallet</option>
-        <option value="COD">COD (Bayar di Tempat)</option>
-      </select>
-
-      <button class="primary" onclick="mulaiCheckout()">Checkout Pesanan</button>
-      <p id="pesan-error" style="color:#dc2626; font-weight:700; font-size:13px; margin-top:8px;"></p>
-    </div>
-
-    <!-- 4. STATUS PESANAN & KIRIM WHATSAPP -->
-    <div class="box" id="panel-status" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:16px;">Status Pesanan</h3>
-        <span class="badge" id="label-status">-</span>
-      </div>
-
-      <div class="stepper" id="stepper-status">
-        <div class="step-dot"></div>
-        <div class="step-dot"></div>
-        <div class="step-dot"></div>
-        <div class="step-dot"></div>
-        <div class="step-dot"></div>
-      </div>
-
-      <p id="detail-pesanan" style="margin:10px 0; font-size:13px; line-height:1.55; color:#374151;"></p>
-
-      <div id="panel-rating" style="display:none; background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:10px;">
-        <strong style="font-size:13px; color:#92400e;">⭐ Pesanan diterima! Beri rating:</strong>
-        <div style="display:flex; gap:6px; margin-top:8px;">
-          <button class="star-btn" onclick="beriRating(1)">1 ★</button>
-          <button class="star-btn" onclick="beriRating(2)">2 ★</button>
-          <button class="star-btn" onclick="beriRating(3)">3 ★</button>
-          <button class="star-btn" onclick="beriRating(4)">4 ★</button>
-          <button class="star-btn" onclick="beriRating(5)">5 ★</button>
-        </div>
-        <div id="info-rating" style="font-size:12px; color:#92400e; margin-top:6px; font-weight:600;"></div>
-      </div>
-
-      <button class="wa" onclick="kirimWhatsApp()">💬 Kirim Pesanan ke WhatsApp</button>
-
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="secondary" style="flex:1;" id="btn-next-status" onclick="majukanStatus()">Simulasi Tahap Berikutnya</button>
-        <button class="secondary" onclick="resetPesanan()">Pesanan Baru</button>
-      </div>
-    </div>
-
-    <!-- 5. RIWAYAT PESANAN (LOCALSTORAGE) -->
-    <div class="box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:16px;">Riwayat Pesanan</h3>
-        <button class="danger" onclick="hapusSemuaRiwayat()">Hapus Riwayat</button>
-      </div>
-      <div id="daftar-riwayat" style="margin-top:6px;"></div>
-    </div>
-  </div>
-
-  <!-- BAR RINGKAS BAWAH -->
-  <div class="floating-bar" id="floating-bar">
-    <div>
-      <div style="font-size:12px; opacity:0.85;"><span id="float-qty">0</span> item dipilih</div>
-      <div style="font-size:15px; font-weight:800;">Total: Rp<span id="float-total">0</span></div>
-    </div>
-    <a href="#section-keranjang">Lihat Keranjang</a>
-  </div>
-
-  <script>
-    const NOMOR_WA_ADMIN = "6281363057072";
-    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v2";
-
-    const TARIF_RIMBO_ULU = {
-      "Unit 8": 12000,
-      "Unit 9": 12000,
-      "Unit 10": 12000,
-      "Unit 11": 15000,
-      "Unit 12": 15000,
-      "Metro": 15000,
-      "Surabaya": 15000,
-      "Pematang": 15000
-    };
-
-    const dataRestoran = [
-      {
-        id: "r1",
-        nama: "Warung Makan Nusantara",
-        kategori: "Masakan Rumahan",
-        menu: [
-          { nama: "Nasi Goreng Spesial", harga: 22000 },
-          { nama: "Ayam Bakar Madu", harga: 28000 },
-          { nama: "Es Teh Manis", harga: 6000 }
-        ]
-      },
-      {
-        id: "r2",
-        nama: "Bakso & Mie Ayam Mas Budi",
-        kategori: "Bakso & Mie",
-        menu: [
-          { nama: "Bakso Urat Jumbo", harga: 20000 },
-          { nama: "Mie Ayam Pangsit", harga: 16000 },
-          { nama: "Es Jeruk Segar", harga: 7000 }
-        ]
-      },
-      {
-        id: "r3",
-        nama: "Geprek & Kopi Santai",
-        kategori: "Ayam & Minuman",
-        menu: [
-          { nama: "Ayam Geprek Sambal Bawang", harga: 18000 },
-          { nama: "Kopi Susu Gula Aren", harga: 15000 },
-          { nama: "Tahu Crispy", harga: 10000 }
-        ]
-      }
-    ];
-
-    let restoAktifId = "r1";
-    const keranjangPerToko = {};
-    let ringkasanTerakhir = null;
-    let idPesananAktif = null;
-    let ratingAktif = 0;
-
-    const alurStatus = [
-      "MENUNGGU_RESTORAN",
-      "RESTORAN_MEMASAK",
-      "DIAMBIL_PENGANTAR",
-      "SEDANG_DIANTARKAN",
-      "PESANAN_DITERIMA"
-    ];
-    let indexStatus = 0;
-
-    function isiPilihanArea() {
-      const select = document.getElementById("area-rimbo-ulu");
-      select.innerHTML = Object.entries(TARIF_RIMBO_ULU)
-        .map(([area, ongkir]) => `<option value="${area}">${area} — Rimbo Ulu (Ongkir Rp${ongkir.toLocaleString("id-ID")})</option>`)
-        .join("");
-    }
-
-    function getAreaTerpilih() {
-      const nama = document.getElementById("area-rimbo-ulu").value;
-      const ongkir = TARIF_RIMBO_ULU[nama] ?? 0;
-      return { nama, ongkir };
-    }
-
-    function getRestoById(id) {
-      return dataRestoran.find(r => r.id === id) || dataRestoran[0];
-    }
-
-    function getRestoAktif() {
-      return getRestoById(restoAktifId);
-    }
-
-    function getTokoDenganPesanan() {
-      return dataRestoran.filter(r => {
-        const items = keranjangPerToko[r.id];
-        return items && Object.keys(items).length > 0;
-      });
-    }
-
-    function ambilRiwayat() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function simpanRiwayat(daftar) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
-      } catch (e) {}
-    }
-
-    function renderRiwayat() {
-      const el = document.getElementById("daftar-riwayat");
-      const riwayat = ambilRiwayat();
-
-      if (riwayat.length === 0) {
-        el.innerHTML = '<small style="color:var(--muted);">Belum ada riwayat pesanan tersimpan.</small>';
-        return;
-      }
-
-      el.innerHTML = riwayat.map(item => {
-        const ringkasMenu = item.items.map(i => {
-          const note = i.catatan ? ` <em>(${i.catatan})</em>` : "";
-          const tokoTag = i.toko ? `[${i.toko}] ` : "";
-          return `${tokoTag}${i.nama} x${i.qty}${note}`;
-        }).join(", ");
-        const ratingTeks = item.rating ? ` • Rating: ${item.rating} ★` : "";
-        const tokoJudul = item.daftarToko ? item.daftarToko.join(" + ") : item.restoran;
-        return `
-          <div class="history-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${tokoJudul}</strong>
-              <span class="badge" style="font-size:11px; padding:3px 9px;">${item.status}</span>
-            </div>
-            <div style="color:var(--muted); font-size:12px; margin:4px 0;">${item.waktu} • ${item.namaPemesan} • ${item.area}, Rimbo Ulu${ratingTeks}</div>
-            <div>${ringkasMenu}</div>
-            <div style="margin-top:5px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> <span style="color:var(--muted);">(Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</span></div>
-            <div style="color:#4b5563; font-size:12px; margin-top:2px;">Alamat: ${item.alamat}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateRiwayat(id, perubahan) {
-      if (!id) return;
-      const riwayat = ambilRiwayat();
-      const idx = riwayat.findIndex(r => r.id === id);
-      if (idx !== -1) {
-        riwayat[idx] = { ...riwayat[idx], ...perubahan };
-        simpanRiwayat(riwayat);
-        renderRiwayat();
-      }
-    }
-
-    function hapusSemuaRiwayat() {
-      if (!confirm("Hapus semua riwayat pesanan?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      renderRiwayat();
-    }
-
-    function pilihRestoran(id) {
-      restoAktifId = id;
-      renderHalaman();
-    }
-
-    function renderHalaman() {
-      const kataKunci = document.getElementById("cari-input").value.toLowerCase().trim();
-      const restoContainer = document.getElementById("daftar-resto");
-      restoContainer.innerHTML = "";
-
-      dataRestoran.forEach(r => {
-        const cocokResto = r.nama.toLowerCase().includes(kataKunci) || r.kategori.toLowerCase().includes(kataKunci);
-        const cocokMenu = r.menu.some(m => m.nama.toLowerCase().includes(kataKunci));
-        if (kataKunci && !cocokResto && !cocokMenu) return;
-
-        const jumlahItemToko = Object.values(keranjangPerToko[r.id] || {}).reduce((s, i) => s + i.qty, 0);
-        const infoKeranjang = jumlahItemToko > 0 ? `<div class="tag">${jumlahItemToko} item di keranjang</div>` : `<div class="tag">${r.kategori}</div>`;
-
-        const btn = document.createElement("button");
-        btn.className = "resto-btn" + (r.id === restoAktifId ? " active" : "");
-        btn.onclick = () => pilihRestoran(r.id);
-        btn.innerHTML = `
-          <strong style="font-size:14px; display:block; line-height:1.3;">${r.nama}</strong>
-          ${infoKeranjang}
-        `;
-        restoContainer.appendChild(btn);
-      });
-
-      const resto = getRestoAktif();
-      document.getElementById("judul-resto").textContent = resto.nama;
-      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir Rimbo Ulu Rp12.000 / Rp15.000`;
-
-      const menuContainer = document.getElementById("daftar-menu");
-      menuContainer.innerHTML = "";
-
-      resto.menu
-        .filter(m => !kataKunci || m.nama.toLowerCase().includes(kataKunci) || resto.nama.toLowerCase().includes(kataKunci))
-        .forEach(m => {
-          const div = document.createElement("div");
-          div.className = "card";
-          div.innerHTML = `
-            <div>
-              <strong style="font-size:14px;">${m.nama}</strong><br>
-              <span class="price">Rp${m.harga.toLocaleString("id-ID")}</span>
-            </div>
-            <button class="action" onclick="ubahQty('${resto.id}', '${m.nama}', ${m.harga}, 1)">+ Tambah</button>
-          `;
-          menuContainer.appendChild(div);
-        });
-
-      renderKeranjang();
-    }
-
-    function ubahQty(idToko, nama, harga, delta) {
-      if (!keranjangPerToko[idToko]) {
-        keranjangPerToko[idToko] = {};
-      }
-      const keranjangToko = keranjangPerToko[idToko];
-
-      if (!keranjangToko[nama]) {
-        if (delta <= 0) return;
-        keranjangToko[nama] = { harga, qty: 0, catatan: "" };
-      }
-      keranjangToko[nama].qty += delta;
-      if (keranjangToko[nama].qty <= 0) {
-        delete keranjangToko[nama];
-      }
-      if (Object.keys(keranjangToko).length === 0) {
-        delete keranjangPerToko[idToko];
-      }
-
-      renderHalaman();
-    }
-
-    function ubahCatatan(idToko, nama, nilai) {
-      if (keranjangPerToko[idToko] && keranjangPerToko[idToko][nama]) {
-        keranjangPerToko[idToko][nama].catatan = nilai;
-      }
-    }
-
-    function renderKeranjang() {
-      const el = document.getElementById("daftar-keranjang");
-      const subEl = document.getElementById("subtotal");
-      const ongkirEl = document.getElementById("ongkir");
-      const totalEl = document.getElementById("total");
-      const labelArea = document.getElementById("label-area");
-      const badgeItem = document.getElementById("badge-item");
-      const floatBar = document.getElementById("floating-bar");
-      const floatQty = document.getElementById("float-qty");
-      const floatTotal = document.getElementById("float-total");
-
-      const area = getAreaTerpilih();
-      labelArea.textContent = `${area.nama}, Rimbo Ulu`;
-
-      const tokoAktif = getTokoDenganPesanan();
-      if (tokoAktif.length === 0) {
-        el.innerHTML = '<small style="color:var(--muted);">Keranjang masih kosong. Pilih menu dari satu atau beberapa toko.</small>';
-        subEl.textContent = "0";
-        ongkirEl.textContent = "0";
-        totalEl.textContent = "0";
-        badgeItem.textContent = "0 item";
-        floatBar.style.display = "none";
-        return;
-      }
-
-      let html = "";
-      let subtotal = 0;
-      let totalQty = 0;
-
-      tokoAktif.forEach(toko => {
-        const items = Object.entries(keranjangPerToko[toko.id]);
-        let itemHtml = "";
-        items.forEach(([nama, item]) => {
-          const sub = item.harga * item.qty;
-          subtotal += sub;
-          totalQty += item.qty;
-          const safeCatatan = (item.catatan || "").replace(/"/g, "&quot;");
-          itemHtml += `
-            <div class="cart-item">
-              <div class="cart-top">
-                <div>
-                  <strong>${nama}</strong><br>
-                  <small style="color:var(--muted);">x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="small" style="background:#4b5563;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, -1)">-</button>
-                  <button class="small" style="background:#16a34a;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, 1)">+</button>
-                </div>
-              </div>
-              <input class="note-input" type="text" placeholder="Catatan (misal: tidak pedas, es dipisah)..." value="${safeCatatan}" oninput="ubahCatatan('${toko.id}', '${nama}', this.value)" />
-            </div>
-          `;
-        });
-
-        html += `
-          <div class="toko-group">
-            <div style="margin-bottom:4px; color:#ea580c;"><strong>🏪 ${toko.nama}</strong></div>
-            ${itemHtml}
-          </div>
-        `;
-      });
-
-      const totalOngkir = area.ongkir;
-      const total = subtotal + totalOngkir;
-      el.innerHTML = html;
-      subEl.textContent = subtotal.toLocaleString("id-ID");
-      ongkirEl.textContent = totalOngkir.toLocaleString("id-ID");
-      totalEl.textContent = total.toLocaleString("id-ID");
-      badgeItem.textContent = `${totalQty} item`;
-
-      floatQty.textContent = totalQty;
-      floatTotal.textContent = total.toLocaleString("id-ID");
-      floatBar.style.display = "flex";
-    }
-
-    function mulaiCheckout() {
-      const errEl = document.getElementById("pesan-error");
-      const namaPemesan = document.getElementById("nama-pemesan").value.trim();
-      const alamat = document.getElementById("alamat").value.trim();
-      const metode = document.getElementById("metode").value;
-      const area = getAreaTerpilih();
-      const tokoAktif = getTokoDenganPesanan();
-
-      if (tokoAktif.length === 0) {
-        errEl.textContent = "Pilih minimal 1 menu sebelum checkout.";
-        return;
-      }
-      if (!namaPemesan || !alamat) {
-        errEl.textContent = "Nama pemesan dan detail alamat wajib diisi.";
-        return;
-      }
-
-      errEl.textContent = "";
-      let subtotal = 0;
-      const semuaItems = [];
-
-      tokoAktif.forEach(toko => {
-        Object.entries(keranjangPerToko[toko.id]).forEach(([nama, item]) => {
-          const sub = item.harga * item.qty;
-          subtotal += sub;
-          semuaItems.push({
-            toko: toko.nama,
-            nama,
-            qty: item.qty,
-            subtotal: sub,
-            catatan: (item.catatan || "").trim()
-          });
-        });
-      });
-
-      const ongkir = area.ongkir;
-      const total = subtotal + ongkir;
-      const daftarToko = tokoAktif.map(t => t.nama);
-
-      ringkasanTerakhir = {
-        daftarToko,
-        restoran: daftarToko.join(" + "),
-        namaPemesan,
-        area: area.nama,
-        alamat,
-        metode,
-        items: semuaItems,
-        subtotal,
-        ongkir,
-        total
-      };
-
-      indexStatus = 0;
-      ratingAktif = 0;
-      idPesananAktif = "ORD-" + Date.now();
-      document.getElementById("panel-rating").style.display = "none";
-      document.getElementById("info-rating").textContent = "";
-      document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
-
-      const riwayatBaru = {
-        id: idPesananAktif,
-        waktu: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
-        status: alurStatus[indexStatus],
-        rating: null,
-        ...ringkasanTerakhir
-      };
-
-      const daftarRiwayat = ambilRiwayat();
-      daftarRiwayat.unshift(riwayatBaru);
-      simpanRiwayat(daftarRiwayat);
-      renderRiwayat();
-
-      document.getElementById("panel-status").style.display = "block";
-      document.getElementById("btn-next-status").disabled = false;
-      document.getElementById("detail-pesanan").textContent =
-        `Toko: ${daftarToko.join(", ")} | Pemesan: ${namaPemesan} | Area: ${area.nama}, Rimbo Ulu | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Alamat: ${alamat}`;
-      tampilkanStatus();
-      document.getElementById("panel-status").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function beriRating(nilai) {
-      ratingAktif = nilai;
-      document.querySelectorAll(".star-btn").forEach((btn, idx) => {
-        btn.classList.toggle("active", idx < nilai);
-      });
-      document.getElementById("info-rating").textContent = `Terima kasih! Rating Anda: ${nilai} dari 5 bintang.`;
-      updateRiwayat(idPesananAktif, { rating: nilai });
-    }
-
-    function kirimWhatsApp() {
-      if (!ringkasanTerakhir) return;
-      const r = ringkasanTerakhir;
-
-      const perTokoMap = {};
-      r.items.forEach(i => {
-        const namaToko = i.toko || r.restoran;
-        if (!perTokoMap[namaToko]) perTokoMap[namaToko] = [];
-        const note = i.catatan ? ` [${i.catatan}]` : "";
-        perTokoMap[namaToko].push(`  - ${i.nama} x${i.qty}${note} (Rp${i.subtotal.toLocaleString("id-ID")})`);
-      });
-
-      const rincianPesananTeks = Object.entries(perTokoMap)
-        .map(([toko, baris]) => `*${toko}:*\n${baris.join("\n")}`)
-        .join("\n");
-
-      const pesan =
-`Halo, saya ingin memesan makanan:
-
-${rincianPesananTeks}
-
-*Area:* ${r.area}, Rimbo Ulu
-*Subtotal:* Rp${r.subtotal.toLocaleString("id-ID")}
-*Ongkir:* Rp${r.ongkir.toLocaleString("id-ID")}
-*Total Bayar:* Rp${r.total.toLocaleString("id-ID")}
-*Pembayaran:* ${r.metode}
-
-*Nama:* ${r.namaPemesan}
-*Alamat:* ${r.alamat}`;
-
-      const url = `https://wa.me/${NOMOR_WA_ADMIN}?text=${encodeURIComponent(pesan)}`;
-      window.open(url, "_blank");
-    }
-
-    function tampilkanStatus() {
-      const status = alurStatus[indexStatus];
-      document.getElementById("label-status").textContent = status;
-      updateRiwayat(idPesananAktif, { status });
-
-      const dots = document.querySelectorAll("#stepper-status .step-dot");
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle("done", idx <= indexStatus);
-      });
-
-      if (status === "PESANAN_DITERIMA") {
-        document.getElementById("panel-rating").style.display = "block";
-      }
-      if (indexStatus >= alurStatus.length - 1) {
-        document.getElementById("btn-next-status").disabled = true;
-      }
-    }
-
-    function majukanStatus() {
-      if (indexStatus < alurStatus.length - 1) {
-        indexStatus += 1;
-        tampilkanStatus();
-      }
-    }
-
-    function resetPesanan() {
-      for (const key of Object.keys(keranjangPerToko)) delete keranjangPerToko[key];
-      ringkasanTerakhir = null;
-      idPesananAktif = null;
-      ratingAktif = 0;
-      renderHalaman();
-      document.getElementById("nama-pemesan").value = "";
-      document.getElementById("alamat").value = "";
-      document.getElementById("panel-status").style.display = "none";
-      document.getElementById("panel-rating").style.display = "none";
-      document.getElementById("pesan-error").textContent = "";
-    }
-
-    isiPilihanArea();
-    renderHalaman();
-    renderRiwayat();
-  </script>
-</body>
-</html>
+    <div class
