@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Pesan Makanan</title>
+  <title>Aplikasi Pesan Makanan - Rimbo Ulu</title>
   <style>
     body { font-family: sans-serif; margin: 16px; background: #f3f4f6; color: #111827; }
     .box { background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -35,8 +35,9 @@
 
   <!-- 1. HALAMAN UTAMA / PILIH TOKO -->
   <div class="box">
-    <h2 style="margin:0 0 8px 0;">Pesan Makanan</h2>
-    <input id="cari-input" type="text" placeholder="Cari toko atau menu..." oninput="renderHalaman()" />
+    <h2 style="margin:0 0 4px 0;">Pesan Makanan — Rimbo Ulu</h2>
+    <small style="color:#6b7280;">Layanan antar khusus area Rimbo Ulu</small>
+    <input id="cari-input" type="text" placeholder="Cari toko atau menu..." oninput="renderHalaman()" style="margin-top:10px;" />
     <div class="resto-list" id="daftar-resto"></div>
   </div>
 
@@ -52,20 +53,20 @@
     <h3 style="margin-top:0;">Keranjang &amp; Checkout</h3>
     <div id="daftar-keranjang"><small style="color:#6b7280;">Keranjang masih kosong.</small></div>
 
-    <label for="kecamatan" style="display:block; margin-top:10px;"><strong>Pilih Kecamatan</strong></label>
-    <select id="kecamatan" onchange="renderKeranjang()"></select>
+    <label for="area-rimbo-ulu" style="display:block; margin-top:10px;"><strong>Pilih Area (Rimbo Ulu)</strong></label>
+    <select id="area-rimbo-ulu" onchange="renderKeranjang()"></select>
 
     <div style="border-top:1px solid #e5e7eb; padding-top:8px; margin-top:4px;">
       <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
-      <div class="summary-row"><span>Ongkir (<span id="label-kecamatan">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
+      <div class="summary-row"><span>Ongkir (<span id="label-area">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
       <div class="summary-row" style="font-weight:bold; font-size:16px;"><span>Total Bayar</span><span>Rp<span id="total">0</span></span></div>
     </div>
 
     <label for="nama-pemesan" style="display:block; margin-top:10px;"><strong>Nama Pemesan</strong></label>
     <input id="nama-pemesan" type="text" placeholder="Masukkan nama Anda" />
 
-    <label for="alamat"><strong>Alamat Lengkap (Jalan / Desa / Patokan)</strong></label>
-    <input id="alamat" type="text" placeholder="Contoh: Desa Suka Damai, Jl. Melati No. 12" />
+    <label for="alamat"><strong>Detail Alamat (Jalan / No. Rumah / Patokan)</strong></label>
+    <input id="alamat" type="text" placeholder="Contoh: Jl. Melati No. 12, dekat masjid" />
 
     <label for="metode"><strong>Metode Pembayaran</strong></label>
     <select id="metode">
@@ -115,22 +116,18 @@
 
   <script>
     const NOMOR_WA_ADMIN = "6281363057072";
-    const STORAGE_KEY = "riwayat_pesanan_kecamatan_v1";
+    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v1";
 
-    // Atur tarif ongkir per kecamatan di sini (dalam Rupiah)
-    const TARIF_KECAMATAN = {
-      "Rimbo Ulu": 10000,
-      "Rimbo Bujang": 12000,
-      "Rimbo Ilir": 12000,
-      "Tebo Tengah": 15000,
-      "Tebo Ilir": 18000,
-      "Tebo Ulu": 18000,
-      "Tengah Ilir": 15000,
-      "Sumay": 20000,
-      "Muara Tabir": 20000,
-      "Serai Serumpun": 22000,
-      "VII Koto": 22000,
-      "VII Koto Ilir": 22000
+    // Tarif ongkir khusus area Rimbo Ulu
+    const TARIF_RIMBO_ULU = {
+      "Unit 8": 12000,
+      "Unit 9": 12000,
+      "Unit 10": 12000,
+      "Unit 11": 15000,
+      "Unit 12": 15000,
+      "Metro": 15000,
+      "Surabaya": 15000,
+      "Pematang": 15000
     };
 
     const dataRestoran = [
@@ -181,16 +178,16 @@
     ];
     let indexStatus = 0;
 
-    function isiPilihanKecamatan() {
-      const select = document.getElementById("kecamatan");
-      select.innerHTML = Object.entries(TARIF_KECAMATAN)
-        .map(([kec, ongkir]) => `<option value="${kec}">${kec} (Ongkir Rp${ongkir.toLocaleString("id-ID")})</option>`)
+    function isiPilihanArea() {
+      const select = document.getElementById("area-rimbo-ulu");
+      select.innerHTML = Object.entries(TARIF_RIMBO_ULU)
+        .map(([area, ongkir]) => `<option value="${area}">${area} — Rimbo Ulu (Ongkir Rp${ongkir.toLocaleString("id-ID")})</option>`)
         .join("");
     }
 
-    function getKecamatanTerpilih() {
-      const nama = document.getElementById("kecamatan").value;
-      const ongkir = TARIF_KECAMATAN[nama] ?? 0;
+    function getAreaTerpilih() {
+      const nama = document.getElementById("area-rimbo-ulu").value;
+      const ongkir = TARIF_RIMBO_ULU[nama] ?? 0;
       return { nama, ongkir };
     }
 
@@ -247,7 +244,7 @@
               <strong>${tokoJudul}</strong>
               <span class="badge" style="font-size:11px; padding:2px 8px;">${item.status}</span>
             </div>
-            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan} • Kec. ${item.kecamatan}${ratingTeks}</div>
+            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan} • ${item.area}, Rimbo Ulu${ratingTeks}</div>
             <div>${ringkasMenu}</div>
             <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</div>
             <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
@@ -303,7 +300,7 @@
 
       const resto = getRestoAktif();
       document.getElementById("judul-resto").textContent = resto.nama;
-      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir disesuaikan kecamatan tujuan`;
+      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir Rimbo Ulu Rp12.000 / Rp15.000`;
 
       const menuContainer = document.getElementById("daftar-menu");
       menuContainer.innerHTML = "";
@@ -358,9 +355,9 @@
       const subEl = document.getElementById("subtotal");
       const ongkirEl = document.getElementById("ongkir");
       const totalEl = document.getElementById("total");
-      const labelKec = document.getElementById("label-kecamatan");
-      const kec = getKecamatanTerpilih();
-      labelKec.textContent = `Kec. ${kec.nama}`;
+      const labelArea = document.getElementById("label-area");
+      const area = getAreaTerpilih();
+      labelArea.textContent = `${area.nama}, Rimbo Ulu`;
 
       const tokoAktif = getTokoDenganPesanan();
       if (tokoAktif.length === 0) {
@@ -406,7 +403,7 @@
         `;
       });
 
-      const totalOngkir = kec.ongkir;
+      const totalOngkir = area.ongkir;
       const total = subtotal + totalOngkir;
       el.innerHTML = html;
       subEl.textContent = subtotal.toLocaleString("id-ID");
@@ -419,7 +416,7 @@
       const namaPemesan = document.getElementById("nama-pemesan").value.trim();
       const alamat = document.getElementById("alamat").value.trim();
       const metode = document.getElementById("metode").value;
-      const kec = getKecamatanTerpilih();
+      const area = getAreaTerpilih();
       const tokoAktif = getTokoDenganPesanan();
 
       if (tokoAktif.length === 0) {
@@ -427,7 +424,7 @@
         return;
       }
       if (!namaPemesan || !alamat) {
-        errEl.textContent = "Nama pemesan dan alamat lengkap wajib diisi.";
+        errEl.textContent = "Nama pemesan dan detail alamat wajib diisi.";
         return;
       }
 
@@ -449,7 +446,7 @@
         });
       });
 
-      const ongkir = kec.ongkir;
+      const ongkir = area.ongkir;
       const total = subtotal + ongkir;
       const daftarToko = tokoAktif.map(t => t.nama);
 
@@ -457,7 +454,7 @@
         daftarToko,
         restoran: daftarToko.join(" + "),
         namaPemesan,
-        kecamatan: kec.nama,
+        area: area.nama,
         alamat,
         metode,
         items: semuaItems,
@@ -489,7 +486,7 @@
       document.getElementById("panel-status").style.display = "block";
       document.getElementById("btn-next-status").disabled = false;
       document.getElementById("detail-pesanan").textContent =
-        `Toko: ${daftarToko.join(", ")} | Pemesan: ${namaPemesan} | Kec. ${kec.nama} | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Alamat: ${alamat}`;
+        `Toko: ${daftarToko.join(", ")} | Pemesan: ${namaPemesan} | Area: ${area.nama}, Rimbo Ulu | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Alamat: ${alamat}`;
       tampilkanStatus();
     }
 
@@ -523,7 +520,7 @@
 
 ${rincianPesananTeks}
 
-*Kecamatan:* ${r.kecamatan}
+*Area:* ${r.area}, Rimbo Ulu
 *Subtotal:* Rp${r.subtotal.toLocaleString("id-ID")}
 *Ongkir:* Rp${r.ongkir.toLocaleString("id-ID")}
 *Total Bayar:* Rp${r.total.toLocaleString("id-ID")}
@@ -569,7 +566,7 @@ ${rincianPesananTeks}
       document.getElementById("pesan-error").textContent = "";
     }
 
-    isiPilihanKecamatan();
+    isiPilihanArea();
     renderHalaman();
     renderRiwayat();
   </script>
