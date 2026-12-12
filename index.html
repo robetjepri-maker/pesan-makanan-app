@@ -227,9 +227,7 @@
       min-width: 0;
     }
 
-    .foto-klik {
-      cursor: pointer;
-    }
+    .foto-klik { cursor: pointer; }
 
     .foto-menu {
       width: 72px;
@@ -459,28 +457,28 @@
     <div class="box">
       <div class="box-head">
         <h2 class="box-title">Keranjang &amp; Checkout</h2>
-        <span class="hint">Ongkir tetap per area</span>
+        <span class="hint">Ongkir sesuai area warung &amp; tujuan</span>
       </div>
 
       <div class="keranjang-box" id="keranjang-list">
         <span class="hint">Belum ada item di keranjang.</span>
       </div>
 
-      <label for="area">Area Rimbo Ulu</label>
+      <label for="area">Area Tujuan Pelanggan</label>
       <select id="area" onchange="hitungTotal()">
-        <option value="12000" data-nama="Unit 8">Unit 8 (Rp12.000)</option>
-        <option value="12000" data-nama="Unit 9" selected>Unit 9 (Rp12.000)</option>
-        <option value="12000" data-nama="Unit 10">Unit 10 (Rp12.000)</option>
-        <option value="15000" data-nama="Unit 11">Unit 11 (Rp15.000)</option>
-        <option value="15000" data-nama="Unit 12">Unit 12 (Rp15.000)</option>
-        <option value="15000" data-nama="Metro">Metro (Rp15.000)</option>
-        <option value="15000" data-nama="Surabaya">Surabaya (Rp15.000)</option>
-        <option value="15000" data-nama="Pematang">Pematang (Rp15.000)</option>
+        <option value="Unit 8" selected>Unit 8</option>
+        <option value="Unit 9">Unit 9</option>
+        <option value="Unit 10">Unit 10</option>
+        <option value="Unit 11">Unit 11</option>
+        <option value="Unit 12">Unit 12</option>
+        <option value="Metro">Metro</option>
+        <option value="Surabaya">Surabaya</option>
+        <option value="Pematang">Pematang</option>
       </select>
 
       <div class="ringkasan-card">
         <div class="ringkasan-line"><span>Subtotal Menu</span><span id="txt-sub">Rp0</span></div>
-        <div class="ringkasan-line"><span>Ongkir (<span id="txt-area">Unit 9</span>)</span><span id="txt-ongkir">Rp0</span></div>
+        <div class="ringkasan-line"><span>Ongkir (<span id="txt-area">Unit 8</span>)</span><span id="txt-ongkir">Rp0</span></div>
         <div class="ringkasan-total"><span>Total Bayar</span><span id="txt-total">Rp0</span></div>
       </div>
 
@@ -504,18 +502,22 @@
 
   <script>
     const WA_ADMIN = "6281363057072";
-    const KEY_RIWAYAT = "riwayat_rimbo_ulu_etalase_v1";
+    const KEY_RIWAYAT = "riwayat_rimbo_ulu_ongkir_mitra_v1";
     const LABEL_JENIS = {
       makanan: "Makanan",
       minuman: "Minuman",
       roti: "Roti"
     };
 
-    // jenis: "makanan", "minuman", atau "roti"
+    // Area warung mitra: "Unit 8", "Unit 9", "Unit 10", "Unit 12", "Unit 2", "Unit 11"
+    const AREA_LOKAL_7RB = ["Unit 8", "Unit 9", "Unit 10", "Unit 12"];
+    const AREA_STANDAR_12RB = ["Unit 8", "Unit 9", "Unit 10"];
+
     const TOKO = [
       {
         id: "t1",
         nama: "Warung Nusantara",
+        areaWarung: "Unit 9",
         menu: [
           {
             nama: "Nasi Goreng",
@@ -540,6 +542,7 @@
       {
         id: "t2",
         nama: "Bakso & Roti Mas Budi",
+        areaWarung: "Unit 12",
         menu: [
           {
             nama: "Bakso Jumbo",
@@ -560,13 +563,85 @@
             foto: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&auto=format&fit=crop"
           }
         ]
+      },
+      {
+        id: "t3",
+        nama: "Depot Rasa Unit 2",
+        areaWarung: "Unit 2",
+        menu: [
+          {
+            nama: "Ayam Geprek Sambal",
+            harga: 19000,
+            jenis: "makanan",
+            foto: "https://images.unsplash.com/photo-1562967914-608f82629710?w=300&auto=format&fit=crop"
+          },
+          {
+            nama: "Es Kopi Susu",
+            harga: 12000,
+            jenis: "minuman",
+            foto: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=300&auto=format&fit=crop"
+          }
+        ]
+      },
+      {
+        id: "t4",
+        nama: "Roti & Minuman Unit 11",
+        areaWarung: "Unit 11",
+        menu: [
+          {
+            nama: "Roti Gandum Panggang",
+            harga: 15000,
+            jenis: "roti",
+            foto: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&auto=format&fit=crop"
+          },
+          {
+            nama: "Es Cincau Segar",
+            harga: 8000,
+            jenis: "minuman",
+            foto: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&auto=format&fit=crop"
+          }
+        ]
       }
     ];
 
-    let modeWarungId = null; // null = semua mitra, string id = khusus 1 warung
+    let modeWarungId = null;
     let jenisAktif = "semua";
     let itemPreviewAktif = null;
     const keranjang = {};
+
+    function getTokoById(idToko) {
+      return TOKO.find(function(t) { return t.id === idToko; });
+    }
+
+    function hitungOngkirTokoKeArea(areaWarung, areaTujuan) {
+      const warungArea7rb = AREA_LOKAL_7RB.indexOf(areaWarung) !== -1;
+      const tujuanArea7rb = AREA_LOKAL_7RB.indexOf(areaTujuan) !== -1;
+
+      // Jika warung di Unit 8, 9, 10, atau 12 dan tujuan juga di Unit 8, 9, 10, atau 12 -> Rp7.000
+      if (warungArea7rb && tujuanArea7rb) {
+        return 7000;
+      }
+
+      // Selain itu (termasuk warung di Unit 2 atau Unit 11, atau tujuan ke luar Unit 8/9/10/12) -> tarif standar sebelumnya
+      return AREA_STANDAR_12RB.indexOf(areaTujuan) !== -1 ? 12000 : 15000;
+    }
+
+    function hitungTotalOngkirKeranjang(areaTujuan) {
+      const idsTokoUnik = [];
+      Object.values(keranjang).forEach(function(item) {
+        if (item.qty > 0 && idsTokoUnik.indexOf(item.idToko) === -1) {
+          idsTokoUnik.push(item.idToko);
+        }
+      });
+
+      if (!idsTokoUnik.length) return 0;
+
+      return idsTokoUnik.reduce(function(sum, idToko) {
+        const toko = getTokoById(idToko);
+        const areaWarung = toko ? toko.areaWarung : "Unit 9";
+        return sum + hitungOngkirTokoKeArea(areaWarung, areaTujuan);
+      }, 0);
+    }
 
     function getSemuaProdukGabungan() {
       const hasil = [];
@@ -575,6 +650,7 @@
           hasil.push({
             idToko: toko.id,
             namaToko: toko.nama,
+            areaWarung: toko.areaWarung,
             totalProdukToko: toko.menu.length,
             nama: m.nama,
             harga: m.harga,
@@ -604,7 +680,7 @@
       itemPreviewAktif = item;
       const box = document.getElementById("preview-warung");
       const img = document.getElementById("preview-img");
-      document.getElementById("preview-nama-warung").textContent = item.namaToko;
+      document.getElementById("preview-nama-warung").textContent = item.namaToko + " (" + item.areaWarung + ")";
       document.getElementById("preview-info-produk").textContent =
         "Dari foto: " + item.nama + " • Punya " + item.totalProdukToko + " produk";
 
@@ -664,24 +740,20 @@
 
     function renderEtalase() {
       const semua = getSemuaProdukGabungan();
-      const warungKhusus = modeWarungId
-        ? TOKO.find(function(t) { return t.id === modeWarungId; })
-        : null;
+      const warungKhusus = modeWarungId ? getTokoById(modeWarungId) : null;
 
       const judulEl = document.getElementById("judul-etalase");
       const subEl = document.getElementById("sub-etalase");
       const btnSemua = document.getElementById("btn-mode-semua");
 
       if (warungKhusus) {
-        judulEl.textContent = "Warung: " + warungKhusus.nama;
+        judulEl.textContent = "Warung: " + warungKhusus.nama + " (" + warungKhusus.areaWarung + ")";
         subEl.textContent = "Menampilkan semua produk milik " + warungKhusus.nama;
         btnSemua.classList.remove("aktif");
-        btnSemua.textContent = "Semua Mitra";
       } else {
         judulEl.textContent = "Semua Menu Mitra";
         subEl.textContent = "Tap foto produk untuk munculkan Kunjungi Warung";
         btnSemua.classList.add("aktif");
-        btnSemua.textContent = "Semua Mitra";
       }
 
       const list = semua.filter(function(item) {
@@ -709,7 +781,7 @@
         const info = document.createElement("div");
         info.innerHTML =
           "<div><b>" + item.nama + "</b><span class='badge-jenis badge-" + item.jenis + "'>" + labelJenis + "</span></div>" +
-          "<div class='nama-warung-kecil'>Warung: " + item.namaToko + "</div>" +
+          "<div class='nama-warung-kecil'>Warung: " + item.namaToko + " • Area " + item.areaWarung + "</div>" +
           "<span class='harga'>Rp" + item.harga.toLocaleString("id-ID") + "</span>";
 
         kiri.appendChild(buatFotoMenu(item));
@@ -720,7 +792,7 @@
         btn.className = "btn-tambah";
         btn.textContent = "+ Tambah";
         btn.onclick = function() {
-          ubahItem(item.idToko, item.namaToko, item.nama, item.harga, 1);
+          ubahItem(item.idToko, item.namaToko, item.areaWarung, item.nama, item.harga, 1);
         };
 
         div.appendChild(kiri);
@@ -729,11 +801,18 @@
       });
     }
 
-    function ubahItem(idToko, namaToko, namaMenu, harga, delta) {
+    function ubahItem(idToko, namaToko, areaWarung, namaMenu, harga, delta) {
       const key = idToko + "::" + namaMenu;
       if (!keranjang[key]) {
         if (delta <= 0) return;
-        keranjang[key] = { idToko: idToko, toko: namaToko, nama: namaMenu, harga: harga, qty: 0 };
+        keranjang[key] = {
+          idToko: idToko,
+          toko: namaToko,
+          areaWarung: areaWarung,
+          nama: namaMenu,
+          harga: harga,
+          qty: 0
+        };
       }
       keranjang[key].qty += delta;
       if (keranjang[key].qty <= 0) {
@@ -761,7 +840,7 @@
 
         const kiri = document.createElement("div");
         kiri.innerHTML =
-          "<b>" + i.nama + "</b> <span class='hint'>(" + i.toko + ")</span><br>" +
+          "<b>" + i.nama + "</b> <span class='hint'>(" + i.toko + " - " + i.areaWarung + ")</span><br>" +
           "<span class='hint'>x" + i.qty + " = Rp" + (i.harga * i.qty).toLocaleString("id-ID") + "</span>";
 
         const ctrl = document.createElement("div");
@@ -772,14 +851,14 @@
         minBtn.className = "btn-qty";
         minBtn.style.background = "#6b7280";
         minBtn.textContent = "-";
-        minBtn.onclick = function() { ubahItem(i.idToko, i.toko, i.nama, i.harga, -1); };
+        minBtn.onclick = function() { ubahItem(i.idToko, i.toko, i.areaWarung, i.nama, i.harga, -1); };
 
         const plusBtn = document.createElement("button");
         plusBtn.type = "button";
         plusBtn.className = "btn-qty";
         plusBtn.style.background = "#16a34a";
         plusBtn.textContent = "+";
-        plusBtn.onclick = function() { ubahItem(i.idToko, i.toko, i.nama, i.harga, 1); };
+        plusBtn.onclick = function() { ubahItem(i.idToko, i.toko, i.areaWarung, i.nama, i.harga, 1); };
 
         ctrl.appendChild(minBtn);
         ctrl.appendChild(plusBtn);
@@ -794,14 +873,12 @@
 
     function hitungTotal() {
       const sub = Object.values(keranjang).reduce(function(s, i) { return s + i.harga * i.qty; }, 0);
-      const adaItem = Object.values(keranjang).some(function(i) { return i.qty > 0; });
-      const sel = document.getElementById("area");
-      const areaNama = sel.options[sel.selectedIndex].dataset.nama;
-      const ongkir = adaItem ? Number(sel.value) : 0;
+      const areaTujuan = document.getElementById("area").value;
+      const ongkir = hitungTotalOngkirKeranjang(areaTujuan);
       const total = sub + ongkir;
 
       document.getElementById("txt-sub").textContent = "Rp" + sub.toLocaleString("id-ID");
-      document.getElementById("txt-area").textContent = areaNama;
+      document.getElementById("txt-area").textContent = areaTujuan;
       document.getElementById("txt-ongkir").textContent = "Rp" + ongkir.toLocaleString("id-ID");
       document.getElementById("txt-total").textContent = "Rp" + total.toLocaleString("id-ID");
     }
@@ -815,21 +892,20 @@
         return;
       }
 
-      const sel = document.getElementById("area");
-      const areaNama = sel.options[sel.selectedIndex].dataset.nama;
-      const ongkir = Number(sel.value);
+      const areaTujuan = document.getElementById("area").value;
+      const ongkir = hitungTotalOngkirKeranjang(areaTujuan);
       const sub = vals.reduce(function(s, i) { return s + i.harga * i.qty; }, 0);
       const total = sub + ongkir;
 
       const listTeks = vals.map(function(i) {
-        return "- [" + i.toko + "] " + i.nama + " x" + i.qty + " (Rp" + (i.harga * i.qty).toLocaleString("id-ID") + ")";
+        return "- [" + i.toko + " (" + i.areaWarung + ")] " + i.nama + " x" + i.qty + " (Rp" + (i.harga * i.qty).toLocaleString("id-ID") + ")";
       }).join("\n");
 
       const r = JSON.parse(localStorage.getItem(KEY_RIWAYAT) || "[]");
       r.unshift({
         waktu: new Date().toLocaleTimeString("id-ID"),
         nama: nama,
-        area: areaNama,
+        area: areaTujuan,
         total: total
       });
       localStorage.setItem(KEY_RIWAYAT, JSON.stringify(r));
@@ -838,7 +914,7 @@
       const pesan =
         "Halo, saya mau pesan:\n" +
         listTeks + "\n" +
-        "Area: " + areaNama + ", Rimbo Ulu\n" +
+        "Area Tujuan: " + areaTujuan + ", Rimbo Ulu\n" +
         "Ongkir: Rp" + ongkir.toLocaleString("id-ID") + "\n" +
         "Total: Rp" + total.toLocaleString("id-ID") + "\n" +
         "Nama: " + nama + "\n" +
