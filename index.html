@@ -6,12 +6,49 @@
   <title>Pesan Makanan - Rimbo Ulu</title>
   <style>
     body { font-family: sans-serif; margin: 12px; background: #f3f4f6; color: #111; }
-    .box { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+    .box { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
     button { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-weight: bold; cursor: pointer; }
     button.aktif { background: #ea580c; color: #fff; border-color: #ea580c; }
     button.hijau { background: #16a34a; color: #fff; border-color: #16a34a; width: 100%; padding: 11px; margin-top: 8px; }
-    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .menu-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-kiri { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .foto-menu {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      flex-shrink: 0;
+    }
+    .foto-placeholder {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px dashed #fdba74;
+      color: #c2410c;
+      font-size: 11px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .badge-jenis {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      margin-left: 4px;
+    }
     input, select { width: 100%; padding: 8px; margin: 6px 0 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
   </style>
 </head>
@@ -62,21 +99,58 @@
   <script>
     const WA_ADMIN = "6281363057072";
     const KEY_RIWAYAT = "riwayat_rimbo_ulu_simple";
+    const LABEL_JENIS = {
+      makanan: "Makanan",
+      minuman: "Minuman",
+      kue_roti: "Kue/Roti"
+    };
+
+    // Isi properti `foto` dengan URL gambar atau path file gambar di repo (misal: "foto/nasi-goreng.jpg")
     const TOKO = [
       {
         id: "t1", nama: "Warung Nusantara",
         menu: [
-          { nama: "Nasi Goreng", harga: 22000, jenis: "makanan" },
-          { nama: "Es Teh Manis", harga: 6000, jenis: "minuman" },
-          { nama: "Roti Bakar", harga: 14000, jenis: "kue_roti" }
+          {
+            nama: "Nasi Goreng",
+            harga: 22000,
+            jenis: "makanan",
+            foto: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300&auto=format&fit=crop"
+          },
+          {
+            nama: "Es Teh Manis",
+            harga: 6000,
+            jenis: "minuman",
+            foto: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&auto=format&fit=crop"
+          },
+          {
+            nama: "Roti Bakar",
+            harga: 14000,
+            jenis: "kue_roti",
+            foto: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=300&auto=format&fit=crop"
+          }
         ]
       },
       {
         id: "t2", nama: "Bakso & Kue Mas Budi",
         menu: [
-          { nama: "Bakso Jumbo", harga: 20000, jenis: "makanan" },
-          { nama: "Es Jeruk", harga: 7000, jenis: "minuman" },
-          { nama: "Donat Gula", harga: 12000, jenis: "kue_roti" }
+          {
+            nama: "Bakso Jumbo",
+            harga: 20000,
+            jenis: "makanan",
+            foto: ""
+          },
+          {
+            nama: "Es Jeruk",
+            harga: 7000,
+            jenis: "minuman",
+            foto: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=300&auto=format&fit=crop"
+          },
+          {
+            nama: "Donat Gula",
+            harga: 12000,
+            jenis: "kue_roti",
+            foto: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&auto=format&fit=crop"
+          }
         ]
       }
     ];
@@ -106,6 +180,27 @@
       });
     }
 
+    function buatElemenFoto(m) {
+      if (!m.foto) {
+        const ph = document.createElement("div");
+        ph.className = "foto-placeholder";
+        ph.textContent = LABEL_JENIS[m.jenis] || "Menu";
+        return ph;
+      }
+      const img = document.createElement("img");
+      img.className = "foto-menu";
+      img.src = m.foto;
+      img.alt = m.nama;
+      img.loading = "lazy";
+      img.onerror = function() {
+        const ph = document.createElement("div");
+        ph.className = "foto-placeholder";
+        ph.textContent = LABEL_JENIS[m.jenis] || "Menu";
+        img.replaceWith(ph);
+      };
+      return img;
+    }
+
     function renderMenu() {
       const t = TOKO.find(function(x) { return x.id === tokoAktif; }) || TOKO[0];
       document.getElementById("nama-toko").textContent = t.nama;
@@ -114,11 +209,27 @@
       t.menu.filter(function(m) { return jenisAktif === "semua" || m.jenis === jenisAktif; }).forEach(function(m) {
         const div = document.createElement("div");
         div.className = "menu-item";
-        div.innerHTML = "<div><b>" + m.nama + "</b> <small>(" + m.jenis + ")</small><br>Rp" + m.harga.toLocaleString("id-ID") + "</div>";
+
+        const kiri = document.createElement("div");
+        kiri.className = "menu-kiri";
+
+        const media = buatElemenFoto(m);
+        const info = document.createElement("div");
+        const labelJenis = LABEL_JENIS[m.jenis] || "Menu";
+        info.innerHTML =
+          "<b>" + m.nama + "</b>" +
+          "<span class='badge-jenis'>" + labelJenis + "</span><br>" +
+          "<span style='color:#c2410c;font-weight:bold;display:inline-block;margin-top:4px;'>Rp" + m.harga.toLocaleString("id-ID") + "</span>";
+
+        kiri.appendChild(media);
+        kiri.appendChild(info);
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "+ Tambah";
         btn.onclick = function() { tambahItem(t.id, t.nama, m.nama, m.harga); };
+
+        div.appendChild(kiri);
         div.appendChild(btn);
         el.appendChild(div);
       });
