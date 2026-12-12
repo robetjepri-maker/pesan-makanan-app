@@ -3,122 +3,511 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Pesan Makanan - Rimbo Ulu</title>
+  <title>Pesan Makanan — Rimbo Ulu</title>
   <style>
-    body { font-family: sans-serif; margin: 16px; background: #f3f4f6; color: #111827; }
-    .box { background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .resto-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .resto-btn { flex: 1; min-width: 145px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
-    .resto-btn.active { border-color: #16a34a; background: #f0fdf4; }
-    .card { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
-    .card:last-child { border-bottom: none; }
-    button.action { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; cursor: pointer; }
-    button.secondary { padding: 8px 12px; border: none; border-radius: 8px; background: #4b5563; color: #fff; font-weight: bold; cursor: pointer; }
-    button.danger { padding: 6px 10px; border: none; border-radius: 8px; background: #dc2626; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
-    button.primary { padding: 11px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
-    button.wa { padding: 11px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
-    button.small { padding: 4px 10px; font-size: 13px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
-    button.star-btn { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111827; font-weight: bold; cursor: pointer; }
-    button.star-btn.active { background: #fef08a; border-color: #eab308; }
-    input, select { width: 100%; padding: 9px; margin-top: 6px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
-    input.note-input { padding: 6px 8px; margin: 6px 0 0 0; font-size: 12px; background: #f9fafb; }
-    .toko-group { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fafafa; }
-    .cart-item { border-bottom: 1px dashed #e5e7eb; padding: 8px 0; }
-    .cart-item:last-child { border-bottom: none; }
-    .cart-top { display: flex; justify-content: space-between; align-items: center; }
-    .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; }
-    .summary-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
-    .history-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-top: 8px; background: #fafafa; font-size: 13px; }
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0 0 84px 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+      color: #fff;
+      padding: 18px 16px 22px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .container { padding: 12px 14px 0 14px; }
+
+    .box {
+      background: var(--card);
+      padding: 15px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .section-title {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    input.search-input {
+      width: 100%;
+      padding: 11px 14px;
+      margin: 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .resto-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 8px 2px;
+      scrollbar-width: none;
+    }
+    .resto-list::-webkit-scrollbar { display: none; }
+
+    .resto-btn {
+      flex: 0 0 165px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .resto-btn:active { transform: scale(0.97); }
+    .resto-btn.active {
+      border-color: var(--primary);
+      background: #fff7ed;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.12);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      margin-top: 6px;
+    }
+    .resto-btn.active .tag {
+      background: #ffedd5;
+      color: var(--primary-dark);
+    }
+
+    .card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .card:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .price {
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    button {
+      transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    button.action {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: #4b5563;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button.danger {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      width: 100%;
+      margin-top: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    button.wa {
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      width: 100%;
+      margin-top: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    button.small {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    button.star-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #111827;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.star-btn.active {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+    }
+
+    label.field-label {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    input.note-input {
+      padding: 7px 10px;
+      margin: 8px 0 0 0;
+      font-size: 12px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+
+    .toko-group {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .cart-item {
+      border-bottom: 1px dashed #e5e7eb;
+      padding: 8px 0;
+    }
+    .cart-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .cart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin: 10px 0;
+    }
+    .step-dot {
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      transition: background 0.2s ease;
+    }
+    .step-dot.done {
+      background: linear-gradient(90deg, #ea580c, #16a34a);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 6px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .history-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+      background: #fafafa;
+      font-size: 13px;
+    }
+
+    .floating-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: #111827;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 50;
+    }
+
+    .floating-bar a {
+      background: #ea580c;
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
 
-  <!-- 1. HALAMAN UTAMA / PILIH TOKO -->
-  <div class="box">
-    <h2 style="margin:0 0 4px 0;">Pesan Makanan — Rimbo Ulu</h2>
-    <small style="color:#6b7280;">Layanan antar khusus area Rimbo Ulu</small>
-    <input id="cari-input" type="text" placeholder="Cari toko atau menu..." oninput="renderHalaman()" style="margin-top:10px;" />
-    <div class="resto-list" id="daftar-resto"></div>
-  </div>
-
-  <!-- 2. HALAMAN MENU TOKO TERPILIH -->
-  <div class="box">
-    <h3 id="judul-resto" style="margin:0 0 4px 0;">-</h3>
-    <small id="info-resto" style="color:#6b7280;"></small>
-    <div id="daftar-menu" style="margin-top:8px;"></div>
-  </div>
-
-  <!-- 3. KERANJANG MULTI-TOKO & CHECKOUT -->
-  <div class="box">
-    <h3 style="margin-top:0;">Keranjang &amp; Checkout</h3>
-    <div id="daftar-keranjang"><small style="color:#6b7280;">Keranjang masih kosong.</small></div>
-
-    <label for="area-rimbo-ulu" style="display:block; margin-top:10px;"><strong>Pilih Area (Rimbo Ulu)</strong></label>
-    <select id="area-rimbo-ulu" onchange="renderKeranjang()"></select>
-
-    <div style="border-top:1px solid #e5e7eb; padding-top:8px; margin-top:4px;">
-      <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
-      <div class="summary-row"><span>Ongkir (<span id="label-area">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
-      <div class="summary-row" style="font-weight:bold; font-size:16px;"><span>Total Bayar</span><span>Rp<span id="total">0</span></span></div>
-    </div>
-
-    <label for="nama-pemesan" style="display:block; margin-top:10px;"><strong>Nama Pemesan</strong></label>
-    <input id="nama-pemesan" type="text" placeholder="Masukkan nama Anda" />
-
-    <label for="alamat"><strong>Detail Alamat (Jalan / No. Rumah / Patokan)</strong></label>
-    <input id="alamat" type="text" placeholder="Contoh: Jl. Melati No. 12, dekat masjid" />
-
-    <label for="metode"><strong>Metode Pembayaran</strong></label>
-    <select id="metode">
-      <option value="QRIS">QRIS</option>
-      <option value="E-Wallet">E-Wallet</option>
-      <option value="COD">COD (Bayar di Tempat)</option>
-    </select>
-
-    <button class="primary" onclick="mulaiCheckout()">Checkout Pesanan</button>
-    <p id="pesan-error" style="color:#dc2626; font-weight:bold; margin-top:8px;"></p>
-  </div>
-
-  <!-- 4. STATUS PESANAN & KIRIM WHATSAPP -->
-  <div class="box" id="panel-status" style="display:none;">
-    <h3 style="margin-top:0;">Status Pesanan</h3>
-    <span class="badge" id="label-status">-</span>
-    <p id="detail-pesanan" style="margin:10px 0; font-size:14px; line-height:1.5;"></p>
-
-    <div id="panel-rating" style="display:none; background:#fffbeb; border:1px solid #fde68a; padding:10px; border-radius:10px; margin-bottom:10px;">
-      <strong style="font-size:13px;">Beri Rating Pesanan:</strong>
-      <div style="display:flex; gap:6px; margin-top:6px;">
-        <button class="star-btn" onclick="beriRating(1)">1 ★</button>
-        <button class="star-btn" onclick="beriRating(2)">2 ★</button>
-        <button class="star-btn" onclick="beriRating(3)">3 ★</button>
-        <button class="star-btn" onclick="beriRating(4)">4 ★</button>
-        <button class="star-btn" onclick="beriRating(5)">5 ★</button>
+  <!-- HEADER / HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h2 style="margin:0; font-size:20px; font-weight:800;">Pesan Makanan</h2>
+        <div style="font-size:12px; opacity:0.92; margin-top:2px;">Antar cepat khusus area Rimbo Ulu</div>
       </div>
-      <div id="info-rating" style="font-size:12px; color:#92400e; margin-top:6px;"></div>
+      <span class="hero-pill">📍 Rimbo Ulu</span>
     </div>
-
-    <button class="wa" onclick="kirimWhatsApp()">Kirim Pesanan ke WhatsApp</button>
-
-    <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="secondary" style="flex:1;" id="btn-next-status" onclick="majukanStatus()">Simulasi Tahap Berikutnya</button>
-      <button class="secondary" onclick="resetPesanan()">Pesanan Baru</button>
+    <div class="search-wrap">
+      <input id="cari-input" class="search-input" type="text" placeholder="🔍 Cari toko atau menu favorit..." oninput="renderHalaman()" />
     </div>
   </div>
 
-  <!-- 5. RIWAYAT PESANAN (LOCALSTORAGE) -->
-  <div class="box">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0;">Riwayat Pesanan</h3>
-      <button class="danger" onclick="hapusSemuaRiwayat()">Hapus Riwayat</button>
+  <div class="container">
+    <!-- 1. PILIH TOKO -->
+    <div class="box">
+      <div class="section-title">
+        <span>Pilih Toko</span>
+        <small style="color:var(--muted); font-weight:600; font-size:12px;">Bisa pesan beda toko</small>
+      </div>
+      <div class="resto-list" id="daftar-resto"></div>
     </div>
-    <div id="daftar-riwayat" style="margin-top:6px;"></div>
+
+    <!-- 2. MENU TOKO TERPILIH -->
+    <div class="box">
+      <h3 id="judul-resto" style="margin:0 0 3px 0; font-size:17px;">-</h3>
+      <small id="info-resto" style="color:var(--muted);"></small>
+      <div id="daftar-menu" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- 3. KERANJANG MULTI-TOKO & CHECKOUT -->
+    <div class="box" id="section-keranjang">
+      <div class="section-title">
+        <span>Keranjang &amp; Checkout</span>
+        <span id="badge-item" class="badge" style="background:#ffedd5; color:var(--primary-dark);">0 item</span>
+      </div>
+
+      <div id="daftar-keranjang"><small style="color:var(--muted);">Keranjang masih kosong.</small></div>
+
+      <label class="field-label" for="area-rimbo-ulu">Pilih Area (Rimbo Ulu)</label>
+      <select id="area-rimbo-ulu" onchange="renderKeranjang()"></select>
+
+      <div class="summary-box">
+        <div class="summary-row"><span>Subtotal Menu</span><span>Rp<span id="subtotal">0</span></span></div>
+        <div class="summary-row"><span>Ongkir (<span id="label-area">-</span>)</span><span>Rp<span id="ongkir">0</span></span></div>
+        <div class="summary-row" style="font-weight:800; font-size:16px; border-top:1px solid #e2e8f0; padding-top:7px; margin-top:6px;">
+          <span>Total Bayar</span>
+          <span style="color:var(--primary-dark);">Rp<span id="total">0</span></span>
+        </div>
+      </div>
+
+      <label class="field-label" for="nama-pemesan">Nama Pemesan</label>
+      <input id="nama-pemesan" type="text" placeholder="Masukkan nama Anda" />
+
+      <label class="field-label" for="alamat">Detail Alamat (Jalan / No. Rumah / Patokan)</label>
+      <input id="alamat" type="text" placeholder="Contoh: Jl. Melati No. 12, dekat masjid" />
+
+      <label class="field-label" for="metode">Metode Pembayaran</label>
+      <select id="metode">
+        <option value="QRIS">QRIS</option>
+        <option value="E-Wallet">E-Wallet</option>
+        <option value="COD">COD (Bayar di Tempat)</option>
+      </select>
+
+      <button class="primary" onclick="mulaiCheckout()">Checkout Pesanan</button>
+      <p id="pesan-error" style="color:#dc2626; font-weight:700; font-size:13px; margin-top:8px;"></p>
+    </div>
+
+    <!-- 4. STATUS PESANAN & KIRIM WHATSAPP -->
+    <div class="box" id="panel-status" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16px;">Status Pesanan</h3>
+        <span class="badge" id="label-status">-</span>
+      </div>
+
+      <div class="stepper" id="stepper-status">
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <p id="detail-pesanan" style="margin:10px 0; font-size:13px; line-height:1.55; color:#374151;"></p>
+
+      <div id="panel-rating" style="display:none; background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:10px;">
+        <strong style="font-size:13px; color:#92400e;">⭐ Pesanan diterima! Beri rating:</strong>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button class="star-btn" onclick="beriRating(1)">1 ★</button>
+          <button class="star-btn" onclick="beriRating(2)">2 ★</button>
+          <button class="star-btn" onclick="beriRating(3)">3 ★</button>
+          <button class="star-btn" onclick="beriRating(4)">4 ★</button>
+          <button class="star-btn" onclick="beriRating(5)">5 ★</button>
+        </div>
+        <div id="info-rating" style="font-size:12px; color:#92400e; margin-top:6px; font-weight:600;"></div>
+      </div>
+
+      <button class="wa" onclick="kirimWhatsApp()">💬 Kirim Pesanan ke WhatsApp</button>
+
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="secondary" style="flex:1;" id="btn-next-status" onclick="majukanStatus()">Simulasi Tahap Berikutnya</button>
+        <button class="secondary" onclick="resetPesanan()">Pesanan Baru</button>
+      </div>
+    </div>
+
+    <!-- 5. RIWAYAT PESANAN (LOCALSTORAGE) -->
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16px;">Riwayat Pesanan</h3>
+        <button class="danger" onclick="hapusSemuaRiwayat()">Hapus Riwayat</button>
+      </div>
+      <div id="daftar-riwayat" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- BAR RINGKAS BAWAH -->
+  <div class="floating-bar" id="floating-bar">
+    <div>
+      <div style="font-size:12px; opacity:0.85;"><span id="float-qty">0</span> item dipilih</div>
+      <div style="font-size:15px; font-weight:800;">Total: Rp<span id="float-total">0</span></div>
+    </div>
+    <a href="#section-keranjang">Lihat Keranjang</a>
   </div>
 
   <script>
     const NOMOR_WA_ADMIN = "6281363057072";
-    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v1";
+    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v2";
 
-    // Tarif ongkir khusus area Rimbo Ulu
     const TARIF_RIMBO_ULU = {
       "Unit 8": 12000,
       "Unit 9": 12000,
@@ -226,7 +615,7 @@
       const riwayat = ambilRiwayat();
 
       if (riwayat.length === 0) {
-        el.innerHTML = '<small style="color:#6b7280;">Belum ada riwayat pesanan tersimpan.</small>';
+        el.innerHTML = '<small style="color:var(--muted);">Belum ada riwayat pesanan tersimpan.</small>';
         return;
       }
 
@@ -240,14 +629,14 @@
         const tokoJudul = item.daftarToko ? item.daftarToko.join(" + ") : item.restoran;
         return `
           <div class="history-item">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <strong>${tokoJudul}</strong>
-              <span class="badge" style="font-size:11px; padding:2px 8px;">${item.status}</span>
+              <span class="badge" style="font-size:11px; padding:3px 9px;">${item.status}</span>
             </div>
-            <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan} • ${item.area}, Rimbo Ulu${ratingTeks}</div>
+            <div style="color:var(--muted); font-size:12px; margin:4px 0;">${item.waktu} • ${item.namaPemesan} • ${item.area}, Rimbo Ulu${ratingTeks}</div>
             <div>${ringkasMenu}</div>
-            <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</div>
-            <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
+            <div style="margin-top:5px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> <span style="color:var(--muted);">(Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</span></div>
+            <div style="color:#4b5563; font-size:12px; margin-top:2px;">Alamat: ${item.alamat}</div>
           </div>
         `;
       }).join("");
@@ -286,14 +675,14 @@
         if (kataKunci && !cocokResto && !cocokMenu) return;
 
         const jumlahItemToko = Object.values(keranjangPerToko[r.id] || {}).reduce((s, i) => s + i.qty, 0);
-        const infoKeranjang = jumlahItemToko > 0 ? ` • <strong>${jumlahItemToko} item</strong>` : "";
+        const infoKeranjang = jumlahItemToko > 0 ? `<div class="tag">${jumlahItemToko} item di keranjang</div>` : `<div class="tag">${r.kategori}</div>`;
 
         const btn = document.createElement("button");
         btn.className = "resto-btn" + (r.id === restoAktifId ? " active" : "");
         btn.onclick = () => pilihRestoran(r.id);
         btn.innerHTML = `
-          <strong style="font-size:14px;">${r.nama}</strong><br>
-          <small style="color:#6b7280;">${r.kategori}${infoKeranjang}</small>
+          <strong style="font-size:14px; display:block; line-height:1.3;">${r.nama}</strong>
+          ${infoKeranjang}
         `;
         restoContainer.appendChild(btn);
       });
@@ -312,8 +701,8 @@
           div.className = "card";
           div.innerHTML = `
             <div>
-              <strong>${m.nama}</strong><br>
-              <small>Rp${m.harga.toLocaleString("id-ID")}</small>
+              <strong style="font-size:14px;">${m.nama}</strong><br>
+              <span class="price">Rp${m.harga.toLocaleString("id-ID")}</span>
             </div>
             <button class="action" onclick="ubahQty('${resto.id}', '${m.nama}', ${m.harga}, 1)">+ Tambah</button>
           `;
@@ -356,20 +745,28 @@
       const ongkirEl = document.getElementById("ongkir");
       const totalEl = document.getElementById("total");
       const labelArea = document.getElementById("label-area");
+      const badgeItem = document.getElementById("badge-item");
+      const floatBar = document.getElementById("floating-bar");
+      const floatQty = document.getElementById("float-qty");
+      const floatTotal = document.getElementById("float-total");
+
       const area = getAreaTerpilih();
       labelArea.textContent = `${area.nama}, Rimbo Ulu`;
 
       const tokoAktif = getTokoDenganPesanan();
       if (tokoAktif.length === 0) {
-        el.innerHTML = '<small style="color:#6b7280;">Keranjang masih kosong. Pilih menu dari satu atau beberapa toko.</small>';
+        el.innerHTML = '<small style="color:var(--muted);">Keranjang masih kosong. Pilih menu dari satu atau beberapa toko.</small>';
         subEl.textContent = "0";
         ongkirEl.textContent = "0";
         totalEl.textContent = "0";
+        badgeItem.textContent = "0 item";
+        floatBar.style.display = "none";
         return;
       }
 
       let html = "";
       let subtotal = 0;
+      let totalQty = 0;
 
       tokoAktif.forEach(toko => {
         const items = Object.entries(keranjangPerToko[toko.id]);
@@ -377,15 +774,16 @@
         items.forEach(([nama, item]) => {
           const sub = item.harga * item.qty;
           subtotal += sub;
+          totalQty += item.qty;
           const safeCatatan = (item.catatan || "").replace(/"/g, "&quot;");
           itemHtml += `
             <div class="cart-item">
               <div class="cart-top">
                 <div>
                   <strong>${nama}</strong><br>
-                  <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+                  <small style="color:var(--muted);">x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
                 </div>
-                <div>
+                <div style="display:flex; gap:6px;">
                   <button class="small" style="background:#4b5563;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, -1)">-</button>
                   <button class="small" style="background:#16a34a;" onclick="ubahQty('${toko.id}', '${nama}', ${item.harga}, 1)">+</button>
                 </div>
@@ -397,7 +795,7 @@
 
         html += `
           <div class="toko-group">
-            <div style="margin-bottom:4px;"><strong>${toko.nama}</strong></div>
+            <div style="margin-bottom:4px; color:#ea580c;"><strong>🏪 ${toko.nama}</strong></div>
             ${itemHtml}
           </div>
         `;
@@ -409,6 +807,11 @@
       subEl.textContent = subtotal.toLocaleString("id-ID");
       ongkirEl.textContent = totalOngkir.toLocaleString("id-ID");
       totalEl.textContent = total.toLocaleString("id-ID");
+      badgeItem.textContent = `${totalQty} item`;
+
+      floatQty.textContent = totalQty;
+      floatTotal.textContent = total.toLocaleString("id-ID");
+      floatBar.style.display = "flex";
     }
 
     function mulaiCheckout() {
@@ -488,6 +891,7 @@
       document.getElementById("detail-pesanan").textContent =
         `Toko: ${daftarToko.join(", ")} | Pemesan: ${namaPemesan} | Area: ${area.nama}, Rimbo Ulu | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Alamat: ${alamat}`;
       tampilkanStatus();
+      document.getElementById("panel-status").scrollIntoView({ behavior: "smooth" });
     }
 
     function beriRating(nilai) {
@@ -537,6 +941,11 @@ ${rincianPesananTeks}
       const status = alurStatus[indexStatus];
       document.getElementById("label-status").textContent = status;
       updateRiwayat(idPesananAktif, { status });
+
+      const dots = document.querySelectorAll("#stepper-status .step-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("done", idx <= indexStatus);
+      });
 
       if (status === "PESANAN_DITERIMA") {
         document.getElementById("panel-rating").style.display = "block";
