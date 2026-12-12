@@ -587,7 +587,7 @@
 
   <script>
     const NOMOR_WA_ADMIN = "6281363057072";
-    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v4";
+    const STORAGE_KEY = "riwayat_pesanan_rimbo_ulu_v5";
 
     const AREA_ZONA_12 = ["Unit 8", "Unit 9", "Unit 10"];
     const AREA_ZONA_15 = ["Unit 11", "Unit 12", "Metro", "Surabaya", "Pematang"];
@@ -633,4 +633,483 @@
     let areaAktif = "Unit 9";
     const keranjangPerToko = {};
     let ringkasanTerakhir = null;
-    let idPesananAktif = null
+    let idPesananAktif = null;
+    let ratingAktif = 0;
+
+    const alurStatus = [
+      "MENUNGGU_RESTORAN",
+      "RESTORAN_MEMASAK",
+      "DIAMBIL_PENGANTAR",
+      "SEDANG_DIANTARKAN",
+      "PESANAN_DITERIMA"
+    ];
+    let indexStatus = 0;
+
+    function getAreaTerpilih() {
+      const ongkir = TARIF_RIMBO_ULU[areaAktif] || 12000;
+      return { nama: areaAktif, ongkir: ongkir };
+    }
+
+    function pilihArea(namaArea) {
+      areaAktif = namaArea;
+      renderPilihanArea();
+      renderKeranjang();
+    }
+
+    function renderPilihanArea() {
+      const grid12 = document.getElementById("grid-zona-12");
+      const grid15 = document.getElementById("grid-zona-15");
+
+      grid12.innerHTML = AREA_ZONA_12.map(function(nama) {
+        const aktif = areaAktif === nama ? " active" : "";
+        return '<button type="button" class="area-chip' + aktif + '" data-area="' + nama + '" onclick="pilihArea(this.dataset.area)"><span>' + nama + '</span><span class="sub-rp">12rb</span></button>';
+      }).join("");
+
+      grid15.innerHTML = AREA_ZONA_15.map(function(nama) {
+        const aktif = areaAktif === nama ? " active" : "";
+        return '<button type="button" class="area-chip' + aktif + '" data-area="' + nama + '" onclick="pilihArea(this.dataset.area)"><span>' + nama + '</span><span class="sub-rp">15rb</span></button>';
+      }).join("");
+
+      const area = getAreaTerpilih();
+      document.getElementById("banner-area-nama").textContent = area.nama + ", Rimbo Ulu";
+      document.getElementById("banner-area-ongkir").textContent = area.ongkir.toLocaleString("id-ID");
+    }
+
+    function getRestoById(id) {
+      return dataRestoran.find(function(r) { return r.id === id; }) || dataRestoran[0];
+    }
+
+    function getRestoAktif() {
+      return getRestoById(restoAktifId);
+    }
+
+    function getTokoDenganPesanan() {
+      return dataRestoran.filter(function(r) {
+        const items = keranjangPerToko[r.id];
+        return items && Object.keys(items).length > 0;
+      });
+    }
+
+    function ambilRiwayat() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function simpanRiwayat(daftar) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
+      } catch (e) {}
+    }
+
+    function renderRiwayat() {
+      const el = document.getElementById("daftar-riwayat");
+      const riwayat = ambilRiwayat();
+
+      if (riwayat.length === 0) {
+        el.innerHTML = '<small style="color:var(--muted);">Belum ada riwayat pesanan tersimpan.</small>';
+        return;
+      }
+
+      el.innerHTML = riwayat.map(function(item) {
+        const ringkasMenu = item.items.map(function(i) {
+          const note = i.catatan ? " (" + i.catatan + ")" : "";
+          const tokoTag = i.toko ? "[" + i.toko + "] " : "";
+          return tokoTag + i.nama + " x" + i.qty + note;
+        }).join(", ");
+        const ratingTeks = item.rating ? " - Rating: " + item.rating + "/5" : "";
+        const tokoJudul = item.daftarToko ? item.daftarToko.join(" + ") : item.restoran;
+        return (
+          '<div class="history-item">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<strong>' + tokoJudul + '</strong>' +
+              '<span class="badge" style="font-size:11px; padding:3px 9px;">' + item.status + '</span>' +
+            '</div>' +
+            '<div style="color:var(--muted); font-size:12px; margin:4px 0;">' + item.waktu + ' - ' + item.namaPemesan + ' - ' + item.area + ', Rimbo Ulu' + ratingTeks + '</div>' +
+            '<div>' + ringkasMenu + '</div>' +
+            '<div style="margin-top:5px;"><strong>Total: Rp' + item.total.toLocaleString("id-ID") + '</strong> <span style="color:var(--muted);">(Ongkir Rp' + item.ongkir.toLocaleString("id-ID") + ', ' + item.metode + ')</span></div>' +
+            '<div style="color:#4b5563; font-size:12px; margin-top:2px;">Alamat: ' + item.alamat + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function updateRiwayat(id, perubahan) {
+      if (!id) return;
+      const riwayat = ambilRiwayat();
+      const idx = riwayat.findIndex(function(r) { return r.id === id; });
+      if (idx !== -1) {
+        riwayat[idx] = Object.assign({}, riwayat[idx], perubahan);
+        simpanRiwayat(riwayat);
+        renderRiwayat();
+      }
+    }
+
+    function hapusSemuaRiwayat() {
+      if (!confirm("Hapus semua riwayat pesanan?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderRiwayat();
+    }
+
+    function pilihRestoran(id) {
+      restoAktifId = id;
+      renderHalaman();
+    }
+
+    function renderHalaman() {
+      const kataKunci = document.getElementById("cari-input").value.toLowerCase().trim();
+      const restoContainer = document.getElementById("daftar-resto");
+      restoContainer.innerHTML = "";
+
+      dataRestoran.forEach(function(r) {
+        const cocokResto = r.nama.toLowerCase().indexOf(kataKunci) !== -1 || r.kategori.toLowerCase().indexOf(kataKunci) !== -1;
+        const cocokMenu = r.menu.some(function(m) { return m.nama.toLowerCase().indexOf(kataKunci) !== -1; });
+        if (kataKunci && !cocokResto && !cocokMenu) return;
+
+        const jumlahItemToko = Object.values(keranjangPerToko[r.id] || {}).reduce(function(s, i) { return s + i.qty; }, 0);
+        const infoKeranjang = jumlahItemToko > 0 ? '<div class="tag">' + jumlahItemToko + ' item di keranjang</div>' : '<div class="tag">' + r.kategori + '</div>';
+
+        const btn = document.createElement("button");
+        btn.className = "resto-btn" + (r.id === restoAktifId ? " active" : "");
+        btn.dataset.id = r.id;
+        btn.onclick = function() { pilihRestoran(this.dataset.id); };
+        btn.innerHTML = '<strong style="font-size:14px; display:block; line-height:1.3;">' + r.nama + '</strong>' + infoKeranjang;
+        restoContainer.appendChild(btn);
+      });
+
+      const resto = getRestoAktif();
+      document.getElementById("judul-resto").textContent = resto.nama;
+      document.getElementById("info-resto").textContent = resto.kategori + " - Ongkir Rimbo Ulu Rp12.000 / Rp15.000";
+
+      const menuContainer = document.getElementById("daftar-menu");
+      menuContainer.innerHTML = "";
+
+      resto.menu
+        .filter(function(m) {
+          return !kataKunci || m.nama.toLowerCase().indexOf(kataKunci) !== -1 || resto.nama.toLowerCase().indexOf(kataKunci) !== -1;
+        })
+        .forEach(function(m) {
+          const div = document.createElement("div");
+          div.className = "card";
+
+          const kiri = document.createElement("div");
+          kiri.innerHTML = '<strong style="font-size:14px;">' + m.nama + '</strong><br><span class="price">Rp' + m.harga.toLocaleString("id-ID") + '</span>';
+
+          const btnTambah = document.createElement("button");
+          btnTambah.className = "action";
+          btnTambah.textContent = "+ Tambah";
+          btnTambah.onclick = function() { ubahQty(resto.id, m.nama, m.harga, 1); };
+
+          div.appendChild(kiri);
+          div.appendChild(btnTambah);
+          menuContainer.appendChild(div);
+        });
+
+      renderKeranjang();
+    }
+
+    function ubahQty(idToko, nama, harga, delta) {
+      if (!keranjangPerToko[idToko]) {
+        keranjangPerToko[idToko] = {};
+      }
+      const keranjangToko = keranjangPerToko[idToko];
+
+      if (!keranjangToko[nama]) {
+        if (delta <= 0) return;
+        keranjangToko[nama] = { harga: harga, qty: 0, catatan: "" };
+      }
+      keranjangToko[nama].qty += delta;
+      if (keranjangToko[nama].qty <= 0) {
+        delete keranjangToko[nama];
+      }
+      if (Object.keys(keranjangToko).length === 0) {
+        delete keranjangPerToko[idToko];
+      }
+
+      renderHalaman();
+    }
+
+    function ubahCatatan(idToko, nama, nilai) {
+      if (keranjangPerToko[idToko] && keranjangPerToko[idToko][nama]) {
+        keranjangPerToko[idToko][nama].catatan = nilai;
+      }
+    }
+
+    function renderKeranjang() {
+      const el = document.getElementById("daftar-keranjang");
+      const subEl = document.getElementById("subtotal");
+      const ongkirEl = document.getElementById("ongkir");
+      const totalEl = document.getElementById("total");
+      const labelArea = document.getElementById("label-area");
+      const badgeItem = document.getElementById("badge-item");
+      const floatBar = document.getElementById("floating-bar");
+      const floatQty = document.getElementById("float-qty");
+      const floatTotal = document.getElementById("float-total");
+
+      const area = getAreaTerpilih();
+      labelArea.textContent = area.nama + ", Rimbo Ulu";
+
+      const tokoAktif = getTokoDenganPesanan();
+      if (tokoAktif.length === 0) {
+        el.innerHTML = '<small style="color:var(--muted);">Keranjang masih kosong. Pilih menu dari satu atau beberapa toko.</small>';
+        subEl.textContent = "0";
+        ongkirEl.textContent = "0";
+        totalEl.textContent = "0";
+        badgeItem.textContent = "0 item";
+        floatBar.style.display = "none";
+        return;
+      }
+
+      el.innerHTML = "";
+      let subtotal = 0;
+      let totalQty = 0;
+
+      tokoAktif.forEach(function(toko) {
+        const grup = document.createElement("div");
+        grup.className = "toko-group";
+
+        const judulToko = document.createElement("div");
+        judulToko.style.marginBottom = "4px";
+        judulToko.style.color = "#ea580c";
+        judulToko.innerHTML = "<strong>" + toko.nama + "</strong>";
+        grup.appendChild(judulToko);
+
+        const items = Object.entries(keranjangPerToko[toko.id]);
+        items.forEach(function(pair) {
+          const nama = pair[0];
+          const item = pair[1];
+          const sub = item.harga * item.qty;
+          subtotal += sub;
+          totalQty += item.qty;
+
+          const rowItem = document.createElement("div");
+          rowItem.className = "cart-item";
+
+          const topRow = document.createElement("div");
+          topRow.className = "cart-top";
+
+          const infoMenu = document.createElement("div");
+          infoMenu.innerHTML = "<strong>" + nama + "</strong><br><small style=\"color:var(--muted);\">x" + item.qty + " = Rp" + sub.toLocaleString("id-ID") + "</small>";
+
+          const btnGroup = document.createElement("div");
+          btnGroup.style.display = "flex";
+          btnGroup.style.gap = "6px";
+
+          const btnMinus = document.createElement("button");
+          btnMinus.className = "small";
+          btnMinus.style.background = "#4b5563";
+          btnMinus.textContent = "-";
+          btnMinus.onclick = function() { ubahQty(toko.id, nama, item.harga, -1); };
+
+          const btnPlus = document.createElement("button");
+          btnPlus.className = "small";
+          btnPlus.style.background = "#16a34a";
+          btnPlus.textContent = "+";
+          btnPlus.onclick = function() { ubahQty(toko.id, nama, item.harga, 1); };
+
+          btnGroup.appendChild(btnMinus);
+          btnGroup.appendChild(btnPlus);
+
+          topRow.appendChild(infoMenu);
+          topRow.appendChild(btnGroup);
+
+          const noteInput = document.createElement("input");
+          noteInput.className = "note-input";
+          noteInput.type = "text";
+          noteInput.placeholder = "Catatan (misal: tidak pedas, es dipisah)...";
+          noteInput.value = item.catatan || "";
+          noteInput.oninput = function() { ubahCatatan(toko.id, nama, this.value); };
+
+          rowItem.appendChild(topRow);
+          rowItem.appendChild(noteInput);
+          grup.appendChild(rowItem);
+        });
+
+        el.appendChild(grup);
+      });
+
+      const totalOngkir = area.ongkir;
+      const total = subtotal + totalOngkir;
+      subEl.textContent = subtotal.toLocaleString("id-ID");
+      ongkirEl.textContent = totalOngkir.toLocaleString("id-ID");
+      totalEl.textContent = total.toLocaleString("id-ID");
+      badgeItem.textContent = totalQty + " item";
+
+      floatQty.textContent = totalQty;
+      floatTotal.textContent = total.toLocaleString("id-ID");
+      floatBar.style.display = "flex";
+    }
+
+    function mulaiCheckout() {
+      const errEl = document.getElementById("pesan-error");
+      const namaPemesan = document.getElementById("nama-pemesan").value.trim();
+      const alamat = document.getElementById("alamat").value.trim();
+      const metode = document.getElementById("metode").value;
+      const area = getAreaTerpilih();
+      const tokoAktif = getTokoDenganPesanan();
+
+      if (tokoAktif.length === 0) {
+        errEl.textContent = "Pilih minimal 1 menu sebelum checkout.";
+        return;
+      }
+      if (!namaPemesan || !alamat) {
+        errEl.textContent = "Nama pemesan dan detail alamat wajib diisi.";
+        return;
+      }
+
+      errEl.textContent = "";
+      let subtotal = 0;
+      const semuaItems = [];
+
+      tokoAktif.forEach(function(toko) {
+        Object.entries(keranjangPerToko[toko.id]).forEach(function(pair) {
+          const nama = pair[0];
+          const item = pair[1];
+          const sub = item.harga * item.qty;
+          subtotal += sub;
+          semuaItems.push({
+            toko: toko.nama,
+            nama: nama,
+            qty: item.qty,
+            subtotal: sub,
+            catatan: (item.catatan || "").trim()
+          });
+        });
+      });
+
+      const ongkir = area.ongkir;
+      const total = subtotal + ongkir;
+      const daftarToko = tokoAktif.map(function(t) { return t.nama; });
+
+      ringkasanTerakhir = {
+        daftarToko: daftarToko,
+        restoran: daftarToko.join(" + "),
+        namaPemesan: namaPemesan,
+        area: area.nama,
+        alamat: alamat,
+        metode: metode,
+        items: semuaItems,
+        subtotal: subtotal,
+        ongkir: ongkir,
+        total: total
+      };
+
+      indexStatus = 0;
+      ratingAktif = 0;
+      idPesananAktif = "ORD-" + Date.now();
+      document.getElementById("panel-rating").style.display = "none";
+      document.getElementById("info-rating").textContent = "";
+      document.querySelectorAll(".star-btn").forEach(function(b) { b.classList.remove("active"); });
+
+      const riwayatBaru = Object.assign({
+        id: idPesananAktif,
+        waktu: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+        status: alurStatus[indexStatus],
+        rating: null
+      }, ringkasanTerakhir);
+
+      const daftarRiwayat = ambilRiwayat();
+      daftarRiwayat.unshift(riwayatBaru);
+      simpanRiwayat(daftarRiwayat);
+      renderRiwayat();
+
+      document.getElementById("panel-status").style.display = "block";
+      document.getElementById("btn-next-status").disabled = false;
+      document.getElementById("detail-pesanan").textContent =
+        "Toko: " + daftarToko.join(", ") +
+        " | Pemesan: " + namaPemesan +
+        " | Area: " + area.nama + ", Rimbo Ulu" +
+        " | Total: Rp" + total.toLocaleString("id-ID") +
+        " (Ongkir Rp" + ongkir.toLocaleString("id-ID") + ", " + metode + ")" +
+        " | Alamat: " + alamat;
+      tampilkanStatus();
+      document.getElementById("panel-status").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function beriRating(nilai) {
+      ratingAktif = nilai;
+      document.querySelectorAll(".star-btn").forEach(function(btn, idx) {
+        btn.classList.toggle("active", idx < nilai);
+      });
+      document.getElementById("info-rating").textContent = "Terima kasih! Rating Anda: " + nilai + " dari 5.";
+      updateRiwayat(idPesananAktif, { rating: nilai });
+    }
+
+    function kirimWhatsApp() {
+      if (!ringkasanTerakhir) return;
+      const r = ringkasanTerakhir;
+
+      const perTokoMap = {};
+      r.items.forEach(function(i) {
+        const namaToko = i.toko || r.restoran;
+        if (!perTokoMap[namaToko]) perTokoMap[namaToko] = [];
+        const note = i.catatan ? " [" + i.catatan + "]" : "";
+        perTokoMap[namaToko].push("  - " + i.nama + " x" + i.qty + note + " (Rp" + i.subtotal.toLocaleString("id-ID") + ")");
+      });
+
+      const rincianPesananTeks = Object.entries(perTokoMap)
+        .map(function(pair) { return "*" + pair[0] + ":*\n" + pair[1].join("\n"); })
+        .join("\n");
+
+      const pesan =
+        "Halo, saya ingin memesan makanan:\n\n" +
+        rincianPesananTeks + "\n\n" +
+        "*Area:* " + r.area + ", Rimbo Ulu\n" +
+        "*Subtotal:* Rp" + r.subtotal.toLocaleString("id-ID") + "\n" +
+        "*Ongkir:* Rp" + r.ongkir.toLocaleString("id-ID") + "\n" +
+        "*Total Bayar:* Rp" + r.total.toLocaleString("id-ID") + "\n" +
+        "*Pembayaran:* " + r.metode + "\n\n" +
+        "*Nama:* " + r.namaPemesan + "\n" +
+        "*Alamat:* " + r.alamat;
+
+      const url = "https://wa.me/" + NOMOR_WA_ADMIN + "?text=" + encodeURIComponent(pesan);
+      window.open(url, "_blank");
+    }
+
+    function tampilkanStatus() {
+      const status = alurStatus[indexStatus];
+      document.getElementById("label-status").textContent = status;
+      updateRiwayat(idPesananAktif, { status: status });
+
+      const dots = document.querySelectorAll("#stepper-status .step-dot");
+      dots.forEach(function(dot, idx) {
+        dot.classList.toggle("done", idx <= indexStatus);
+      });
+
+      if (status === "PESANAN_DITERIMA") {
+        document.getElementById("panel-rating").style.display = "block";
+      }
+      if (indexStatus >= alurStatus.length - 1) {
+        document.getElementById("btn-next-status").disabled = true;
+      }
+    }
+
+    function majukanStatus() {
+      if (indexStatus < alurStatus.length - 1) {
+        indexStatus += 1;
+        tampilkanStatus();
+      }
+    }
+
+    function resetPesanan() {
+      Object.keys(keranjangPerToko).forEach(function(key) { delete keranjangPerToko[key]; });
+      ringkasanTerakhir = null;
+      idPesananAktif = null;
+      ratingAktif = 0;
+      renderHalaman();
+      document.getElementById("nama-pemesan").value = "";
+      document.getElementById("alamat").value = "";
+      document.getElementById("panel-status").style.display = "none";
+      document.getElementById("panel-rating").style.display = "none";
+      document.getElementById("pesan-error").textContent = "";
+    }
+
+    renderPilihanArea();
+    renderHalaman();
+    renderRiwayat();
+  </script>
+</body>
+</html>
