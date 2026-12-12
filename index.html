@@ -336,7 +336,7 @@
       cursor: pointer;
     }
 
-    label {
+    label.field-label {
       display: block;
       font-size: 13px;
       font-weight: 700;
@@ -344,7 +344,7 @@
       margin-top: 8px;
     }
 
-    input, select {
+    input[type="text"], select {
       width: 100%;
       padding: 10px 12px;
       margin: 5px 0 10px 0;
@@ -353,6 +353,32 @@
       font-size: 14px;
       background: #ffffff;
       color: var(--text);
+    }
+
+    .konfirm-area {
+      background: #fefce8;
+      border: 1.5px solid #facc15;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 6px 0 12px 0;
+      font-size: 12px;
+      color: #713f12;
+    }
+
+    .konfirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .konfirm-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 1px 0 0 0;
+      flex-shrink: 0;
     }
 
     .ringkasan-card {
@@ -457,16 +483,17 @@
     <div class="box">
       <div class="box-head">
         <h2 class="box-title">Keranjang &amp; Checkout</h2>
-        <span class="hint">Ongkir sesuai area warung &amp; tujuan</span>
+        <span class="hint">Pastikan area tujuan benar</span>
       </div>
 
       <div class="keranjang-box" id="keranjang-list">
         <span class="hint">Belum ada item di keranjang.</span>
       </div>
 
-      <label for="area">Area Tujuan Pelanggan</label>
+      <label class="field-label" for="area">Area Tujuan Pelanggan (Wajib Dipilih)</label>
       <select id="area" onchange="hitungTotal()">
-        <option value="Unit 8" selected>Unit 8</option>
+        <option value="" selected disabled>-- Pilih area tujuan Anda --</option>
+        <option value="Unit 8">Unit 8</option>
         <option value="Unit 9">Unit 9</option>
         <option value="Unit 10">Unit 10</option>
         <option value="Unit 11">Unit 11</option>
@@ -476,7 +503,15 @@
         <option value="Pematang">Pematang</option>
       </select>
 
-      <label for="pembayaran">Pembayaran</label>
+      <div class="konfirm-area">
+        <div>Area tujuan terpilih: <b id="teks-konfirm-area">Belum dipilih</b></div>
+        <label class="konfirm-check" for="setuju-area">
+          <input id="setuju-area" type="checkbox" />
+          <span>Saya yakin area tujuan di atas sesuai lokasi pengantaran saya.</span>
+        </label>
+      </div>
+
+      <label class="field-label" for="pembayaran">Pembayaran</label>
       <select id="pembayaran">
         <option value="QRIS">QRIS</option>
         <option value="Tunai / COD">Tunai / COD</option>
@@ -485,14 +520,14 @@
 
       <div class="ringkasan-card">
         <div class="ringkasan-line"><span>Subtotal Menu</span><span id="txt-sub">Rp0</span></div>
-        <div class="ringkasan-line"><span>Ongkir (<span id="txt-area">Unit 8</span>)</span><span id="txt-ongkir">Rp0</span></div>
+        <div class="ringkasan-line"><span>Ongkir (<span id="txt-area">Belum dipilih</span>)</span><span id="txt-ongkir">Rp0</span></div>
         <div class="ringkasan-total"><span>Total Bayar</span><span id="txt-total">Rp0</span></div>
       </div>
 
-      <label for="nama">Nama Pemesan</label>
+      <label class="field-label" for="nama">Nama Pemesan</label>
       <input id="nama" type="text" placeholder="Masukkan nama Anda" />
 
-      <label for="alamat">Alamat Lengkap / Patokan</label>
+      <label class="field-label" for="alamat">Alamat Lengkap / Patokan</label>
       <input id="alamat" type="text" placeholder="Contoh: Unit 9, dekat mushola" />
 
       <button type="button" class="btn-wa" onclick="kirimWA()">Kirim Pesanan ke WhatsApp</button>
@@ -509,7 +544,7 @@
 
   <script>
     const WA_ADMIN = "6281363057072";
-    const KEY_RIWAYAT = "riwayat_rimbo_ulu_wa_rapi_v1";
+    const KEY_RIWAYAT = "riwayat_rimbo_ulu_konfirm_area_v1";
     const LABEL_JENIS = {
       makanan: "Makanan",
       minuman: "Minuman",
@@ -624,6 +659,7 @@
     }
 
     function hitungOngkirTokoKeArea(areaWarung, areaTujuan) {
+      if (!areaTujuan) return 0;
       const warungArea7rb = AREA_LOKAL_7RB.indexOf(areaWarung) !== -1;
       const tujuanArea7rb = AREA_LOKAL_7RB.indexOf(areaTujuan) !== -1;
       if (warungArea7rb && tujuanArea7rb) {
@@ -633,6 +669,7 @@
     }
 
     function hitungTotalOngkirKeranjang(areaTujuan) {
+      if (!areaTujuan) return 0;
       const idsTokoUnik = [];
       Object.values(keranjang).forEach(function(item) {
         if (item.qty > 0 && idsTokoUnik.indexOf(item.idToko) === -1) {
@@ -883,8 +920,9 @@
       const ongkir = hitungTotalOngkirKeranjang(areaTujuan);
       const total = sub + ongkir;
 
+      document.getElementById("teks-konfirm-area").textContent = areaTujuan ? areaTujuan : "Belum dipilih";
       document.getElementById("txt-sub").textContent = formatRp(sub);
-      document.getElementById("txt-area").textContent = areaTujuan;
+      document.getElementById("txt-area").textContent = areaTujuan ? areaTujuan : "Belum dipilih";
       document.getElementById("txt-ongkir").textContent = formatRp(ongkir);
       document.getElementById("txt-total").textContent = formatRp(total);
     }
@@ -911,16 +949,29 @@
 
     function kirimWA() {
       const vals = Object.values(keranjang);
+      const areaTujuan = document.getElementById("area").value;
+      const setujuArea = document.getElementById("setuju-area").checked;
       const nama = document.getElementById("nama").value.trim();
       const alamat = document.getElementById("alamat").value.trim();
       const pembayaran = document.getElementById("pembayaran").value;
 
-      if (!vals.length || !nama || !alamat) {
-        alert("Lengkapi item, nama, dan alamat dulu.");
+      if (!vals.length) {
+        alert("Pilih minimal 1 menu dulu.");
+        return;
+      }
+      if (!areaTujuan) {
+        alert("Silakan pilih Area Tujuan Pelanggan terlebih dahulu.");
+        return;
+      }
+      if (!setujuArea) {
+        alert("Centang konfirmasi bahwa area tujuan (" + areaTujuan + ") sudah sesuai lokasi Anda.");
+        return;
+      }
+      if (!nama || !alamat) {
+        alert("Lengkapi nama dan alamat terlebih dahulu.");
         return;
       }
 
-      const areaTujuan = document.getElementById("area").value;
       const ongkir = hitungTotalOngkirKeranjang(areaTujuan);
       const sub = vals.reduce(function(s, i) { return s + i.harga * i.qty; }, 0);
       const total = sub + ongkir;
