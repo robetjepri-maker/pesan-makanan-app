@@ -8,7 +8,7 @@
     body { font-family: sans-serif; margin: 16px; background: #f3f4f6; color: #111827; }
     .box { background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .resto-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .resto-btn { flex: 1; min-width: 130px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
+    .resto-btn { flex: 1; min-width: 140px; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; color: #111827; text-align: left; cursor: pointer; }
     .resto-btn.active { border-color: #16a34a; background: #f0fdf4; }
     .card { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
     .card:last-child { border-bottom: none; }
@@ -19,7 +19,10 @@
     button.wa { padding: 11px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
     button.small { padding: 4px 10px; font-size: 13px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
     input, select { width: 100%; padding: 9px; margin-top: 6px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+    input.note-input { padding: 6px 8px; margin: 6px 0 0 0; font-size: 12px; background: #f9fafb; }
+    .cart-item { border-bottom: 1px dashed #e5e7eb; padding: 8px 0; }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-top { display: flex; justify-content: space-between; align-items: center; }
     .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; }
     .summary-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
     .history-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-top: 8px; background: #fafafa; font-size: 13px; }
@@ -93,15 +96,16 @@
   </div>
 
   <script>
-    const NOMOR_WA_ADMIN = "+6281373057072";
-    const BIAYA_ONGKIR = 5000;
-    const STORAGE_KEY = "riwayat_pesanan_makanan_v1";
+    const NOMOR_WA_ADMIN = "6281234567890";
+    const STORAGE_KEY = "riwayat_pesanan_makanan_v2";
 
+    // Tiap restoran punya tarif ongkir sendiri (ongkir)
     const dataRestoran = [
       {
         id: "r1",
         nama: "Warung Makan Nusantara",
         kategori: "Masakan Rumahan",
+        ongkir: 5000,
         menu: [
           { nama: "Nasi Goreng Spesial", harga: 22000 },
           { nama: "Ayam Bakar Madu", harga: 28000 },
@@ -112,6 +116,7 @@
         id: "r2",
         nama: "Bakso & Mie Ayam Mas Budi",
         kategori: "Bakso & Mie",
+        ongkir: 7000,
         menu: [
           { nama: "Bakso Urat Jumbo", harga: 20000 },
           { nama: "Mie Ayam Pangsit", harga: 16000 },
@@ -122,6 +127,7 @@
         id: "r3",
         nama: "Geprek & Kopi Santai",
         kategori: "Ayam & Minuman",
+        ongkir: 8000,
         menu: [
           { nama: "Ayam Geprek Sambal Bawang", harga: 18000 },
           { nama: "Kopi Susu Gula Aren", harga: 15000 },
@@ -144,6 +150,10 @@
     ];
     let indexStatus = 0;
 
+    function getRestoAktif() {
+      return dataRestoran.find(r => r.id === restoAktifId) || dataRestoran[0];
+    }
+
     function ambilRiwayat() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -156,9 +166,7 @@
     function simpanRiwayat(daftar) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
-      } catch (e) {
-        // Abaikan jika penyimpanan penuh/diblokir
-      }
+      } catch (e) {}
     }
 
     function renderRiwayat() {
@@ -171,7 +179,10 @@
       }
 
       el.innerHTML = riwayat.map(item => {
-        const ringkasMenu = item.items.map(i => `${i.nama} x${i.qty}`).join(", ");
+        const ringkasMenu = item.items.map(i => {
+          const note = i.catatan ? ` <em>(${i.catatan})</em>` : "";
+          return `${i.nama} x${i.qty}${note}`;
+        }).join(", ");
         return `
           <div class="history-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -180,7 +191,7 @@
             </div>
             <div style="color:#6b7280; font-size:12px; margin:4px 0;">${item.waktu} • Pemesan: ${item.namaPemesan}</div>
             <div>${ringkasMenu}</div>
-            <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (${item.metode})</div>
+            <div style="margin-top:4px;"><strong>Total: Rp${item.total.toLocaleString("id-ID")}</strong> (Ongkir Rp${item.ongkir.toLocaleString("id-ID")}, ${item.metode})</div>
             <div style="color:#4b5563; font-size:12px;">Alamat: ${item.alamat}</div>
           </div>
         `;
@@ -199,6 +210,7 @@
     }
 
     function hapusSemuaRiwayat() {
+      if (!confirm("Hapus semua riwayat pesanan?")) return;
       localStorage.removeItem(STORAGE_KEY);
       renderRiwayat();
     }
@@ -225,13 +237,16 @@
         const btn = document.createElement("button");
         btn.className = "resto-btn" + (r.id === restoAktifId ? " active" : "");
         btn.onclick = () => pilihRestoran(r.id);
-        btn.innerHTML = `<strong style="font-size:14px;">${r.nama}</strong><br><small style="color:#6b7280;">${r.kategori}</small>`;
+        btn.innerHTML = `
+          <strong style="font-size:14px;">${r.nama}</strong><br>
+          <small style="color:#6b7280;">${r.kategori} • Ongkir Rp${r.ongkir.toLocaleString("id-ID")}</small>
+        `;
         restoContainer.appendChild(btn);
       });
 
-      const resto = dataRestoran.find(r => r.id === restoAktifId) || dataRestoran[0];
+      const resto = getRestoAktif();
       document.getElementById("judul-resto").textContent = resto.nama;
-      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir Rp${BIAYA_ONGKIR.toLocaleString("id-ID")}`;
+      document.getElementById("info-resto").textContent = `${resto.kategori} • Ongkir Rp${resto.ongkir.toLocaleString("id-ID")}`;
 
       const menuContainer = document.getElementById("daftar-menu");
       menuContainer.innerHTML = "";
@@ -250,12 +265,14 @@
           `;
           menuContainer.appendChild(div);
         });
+
+      renderKeranjang();
     }
 
     function ubahQty(nama, harga, delta) {
       if (!keranjang[nama]) {
         if (delta <= 0) return;
-        keranjang[nama] = { harga, qty: 0 };
+        keranjang[nama] = { harga, qty: 0, catatan: "" };
       }
       keranjang[nama].qty += delta;
       if (keranjang[nama].qty <= 0) {
@@ -264,12 +281,19 @@
       renderKeranjang();
     }
 
+    function ubahCatatan(nama, nilai) {
+      if (keranjang[nama]) {
+        keranjang[nama].catatan = nilai;
+      }
+    }
+
     function renderKeranjang() {
       const el = document.getElementById("daftar-keranjang");
       const subEl = document.getElementById("subtotal");
       const ongkirEl = document.getElementById("ongkir");
       const totalEl = document.getElementById("total");
       const entries = Object.entries(keranjang);
+      const ongkirAktif = getRestoAktif().ongkir;
 
       if (entries.length === 0) {
         el.innerHTML = '<small style="color:#6b7280;">Keranjang masih kosong.</small>';
@@ -284,23 +308,27 @@
       for (const [nama, item] of entries) {
         const sub = item.harga * item.qty;
         subtotal += sub;
+        const safeCatatan = (item.catatan || "").replace(/"/g, "&quot;");
         html += `
           <div class="cart-item">
-            <div>
-              <strong>${nama}</strong><br>
-              <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+            <div class="cart-top">
+              <div>
+                <strong>${nama}</strong><br>
+                <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+              </div>
+              <div>
+                <button class="small" style="background:#4b5563;" onclick="ubahQty('${nama}', ${item.harga}, -1)">-</button>
+                <button class="small" style="background:#16a34a;" onclick="ubahQty('${nama}', ${item.harga}, 1)">+</button>
+              </div>
             </div>
-            <div>
-              <button class="small" style="background:#4b5563;" onclick="ubahQty('${nama}', ${item.harga}, -1)">-</button>
-              <button class="small" style="background:#16a34a;" onclick="ubahQty('${nama}', ${item.harga}, 1)">+</button>
-            </div>
+            <input class="note-input" type="text" placeholder="Catatan (misal: tidak pedas, es dipisah)..." value="${safeCatatan}" oninput="ubahCatatan('${nama}', this.value)" />
           </div>
         `;
       }
-      const total = subtotal + BIAYA_ONGKIR;
+      const total = subtotal + ongkirAktif;
       el.innerHTML = html;
       subEl.textContent = subtotal.toLocaleString("id-ID");
-      ongkirEl.textContent = BIAYA_ONGKIR.toLocaleString("id-ID");
+      ongkirEl.textContent = ongkirAktif.toLocaleString("id-ID");
       totalEl.textContent = total.toLocaleString("id-ID");
     }
 
@@ -321,18 +349,24 @@
       }
 
       errEl.textContent = "";
-      const resto = dataRestoran.find(r => r.id === restoAktifId);
+      const resto = getRestoAktif();
+      const ongkir = resto.ongkir;
       const subtotal = entries.reduce((s, [, i]) => s + i.harga * i.qty, 0);
-      const total = subtotal + BIAYA_ONGKIR;
+      const total = subtotal + ongkir;
 
       ringkasanTerakhir = {
         restoran: resto.nama,
         namaPemesan,
         alamat,
         metode,
-        items: entries.map(([nama, item]) => ({ nama, qty: item.qty, subtotal: item.harga * item.qty })),
+        items: entries.map(([nama, item]) => ({
+          nama,
+          qty: item.qty,
+          subtotal: item.harga * item.qty,
+          catatan: (item.catatan || "").trim()
+        })),
         subtotal,
-        ongkir: BIAYA_ONGKIR,
+        ongkir,
         total
       };
 
@@ -354,7 +388,7 @@
       document.getElementById("panel-status").style.display = "block";
       document.getElementById("btn-next-status").disabled = false;
       document.getElementById("detail-pesanan").textContent =
-        `Restoran: ${resto.nama} | Pemesan: ${namaPemesan} | Total: Rp${total.toLocaleString("id-ID")} (${metode}) | Tujuan: ${alamat}`;
+        `Restoran: ${resto.nama} | Pemesan: ${namaPemesan} | Total: Rp${total.toLocaleString("id-ID")} (Ongkir Rp${ongkir.toLocaleString("id-ID")}, ${metode}) | Tujuan: ${alamat}`;
       tampilkanStatus();
     }
 
@@ -362,7 +396,10 @@
       if (!ringkasanTerakhir) return;
       const r = ringkasanTerakhir;
       const daftarItemTeks = r.items
-        .map(i => `- ${i.nama} x${i.qty} (Rp${i.subtotal.toLocaleString("id-ID")})`)
+        .map(i => {
+          const note = i.catatan ? ` [${i.catatan}]` : "";
+          return `- ${i.nama} x${i.qty}${note} (Rp${i.subtotal.toLocaleString("id-ID")})`;
+        })
         .join("\n");
 
       const pesan =
