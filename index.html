@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini App Pesan Makanan</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f7f7f7; }
+    .card { background: #fff; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    button { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; }
+    .cart { background: #fff; padding: 14px; border-radius: 10px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h2>Warung Makan Nusantara</h2>
+
+  <div class="card">
+    <div>
+      <strong>Nasi Goreng Spesial</strong><br>
+      <small>Rp22.000</small>
+    </div>
+    <button onclick="tambahItem('Nasi Goreng Spesial', 22000)">+ Tambah</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <strong>Es Teh Manis</strong><br>
+      <small>Rp6.000</small>
+    </div>
+    <button onclick="tambahItem('Es Teh Manis', 6000)">+ Tambah</button>
+  </div>
+
+  <div class="cart">
+    <h3>Keranjang Belanja</h3>
+    <ul id="daftar-keranjang"></ul>
+    <p><strong>Total: Rp<span id="total">0</span></strong></p>
+    <button onclick="checkout()" style="width:100%; background:#2563eb;">Checkout</button>
+    <p id="status" style="margin-top:10px; font-weight:bold;"></p>
+  </div>
+
+  <script>
+    const keranjang = {};
+
+    function tambahItem(nama, harga) {
+      if (!keranjang[nama]) {
+        keranjang[nama] = { harga, qty: 0 };
+      }
+      keranjang[nama].qty += 1;
+      renderKeranjang();
+    }
+
+    function renderKeranjang() {
+      const list = document.getElementById("daftar-keranjang");
+      const totalEl = document.getElementById("total");
+      list.innerHTML = "";
+      let total = 0;
+
+      for (const [nama, item] of Object.entries(keranjang)) {
+        const subtotal = item.harga * item.qty;
+        total += subtotal;
+        const li = document.createElement("li");
+        li.textContent = `${nama} x${item.qty} - Rp${subtotal.toLocaleString("id-ID")}`;
+        list.appendChild(li);
+      }
+      totalEl.textContent = total.toLocaleString("id-ID");
+    }
+
+    function checkout() {
+      const total = Object.values(keranjang).reduce((sum, i) => sum + i.harga * i.qty, 0);
+      const statusEl = document.getElementById("status");
+      if (total === 0) {
+        statusEl.textContent = "Keranjang masih kosong!";
+        return;
+      }
+      statusEl.textContent = "Pesanan dikonfirmasi! Menunggu restoran menerima pesanan...";
+    }
+  </script>
+</body>
+</html>
