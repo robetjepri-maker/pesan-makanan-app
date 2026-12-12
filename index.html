@@ -376,17 +376,17 @@
   <div class="wrap">
     <div class="box">
       <div class="box-head">
-        <h2 class="box-title">Pilih Toko</h2>
-        <span class="hint">Bisa pesan beda toko</span>
+        <h2 class="box-title">Pilih Warung</h2>
+        <span class="hint">Klik warung untuk lihat produk</span>
       </div>
       <div class="row" id="toko-list"></div>
     </div>
 
-    <div class="box">
+    <div class="box" id="box-produk-warung">
       <div class="box-head">
         <div>
           <h2 class="box-title" id="nama-toko">-</h2>
-          <span class="hint">Pilih kategori lalu tap tambah</span>
+          <span class="hint" id="info-produk-toko">Produk warung terpilih</span>
         </div>
       </div>
       <div class="row" id="jenis-list">
@@ -457,7 +457,7 @@
       {
         id: "t1",
         nama: "Warung Nusantara",
-        catatanToko: "Nasi, Minuman & Roti",
+        catatanToko: "3 produk • Nasi, Minuman & Roti",
         menu: [
           {
             nama: "Nasi Goreng",
@@ -482,7 +482,7 @@
       {
         id: "t2",
         nama: "Bakso & Kue Mas Budi",
-        catatanToko: "Bakso, Es & Donat",
+        catatanToko: "3 produk • Bakso, Es & Donat",
         menu: [
           {
             nama: "Bakso Jumbo",
@@ -510,6 +510,16 @@
     let jenisAktif = "semua";
     const keranjang = {};
 
+    function pilihWarung(idToko, harusScroll) {
+      tokoAktif = idToko;
+      renderToko();
+      renderMenu();
+      if (harusScroll) {
+        const box = document.getElementById("box-produk-warung");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     function setJenis(j) {
       jenisAktif = j;
       document.querySelectorAll("#jenis-list button").forEach(function(b) {
@@ -527,9 +537,7 @@
         b.className = "toko-btn" + (t.id === tokoAktif ? " aktif" : "");
         b.innerHTML = "<div>" + t.nama + "</div><span class='toko-sub'>" + t.catatanToko + "</span>";
         b.onclick = function() {
-          tokoAktif = t.id;
-          renderToko();
-          renderMenu();
+          pilihWarung(t.id, true);
         };
         el.appendChild(b);
       });
@@ -559,37 +567,47 @@
     function renderMenu() {
       const t = TOKO.find(function(x) { return x.id === tokoAktif; }) || TOKO[0];
       document.getElementById("nama-toko").textContent = t.nama;
+
+      const listFiltered = t.menu.filter(function(m) {
+        return jenisAktif === "semua" || m.jenis === jenisAktif;
+      });
+      document.getElementById("info-produk-toko").textContent =
+        "Menampilkan " + listFiltered.length + " dari " + t.menu.length + " produk di " + t.nama;
+
       const el = document.getElementById("menu-list");
       el.innerHTML = "";
 
-      t.menu
-        .filter(function(m) { return jenisAktif === "semua" || m.jenis === jenisAktif; })
-        .forEach(function(m) {
-          const div = document.createElement("div");
-          div.className = "menu-item";
+      if (!listFiltered.length) {
+        el.innerHTML = "<span class='hint'>Belum ada produk di kategori ini untuk warung terpilih.</span>";
+        return;
+      }
 
-          const kiri = document.createElement("div");
-          kiri.className = "menu-kiri";
+      listFiltered.forEach(function(m) {
+        const div = document.createElement("div");
+        div.className = "menu-item";
 
-          const labelJenis = LABEL_JENIS[m.jenis] || "Menu";
-          const info = document.createElement("div");
-          info.innerHTML =
-            "<div><b>" + m.nama + "</b><span class='badge-jenis badge-" + m.jenis + "'>" + labelJenis + "</span></div>" +
-            "<span class='harga'>Rp" + m.harga.toLocaleString("id-ID") + "</span>";
+        const kiri = document.createElement("div");
+        kiri.className = "menu-kiri";
 
-          kiri.appendChild(buatFotoMenu(m));
-          kiri.appendChild(info);
+        const labelJenis = LABEL_JENIS[m.jenis] || "Menu";
+        const info = document.createElement("div");
+        info.innerHTML =
+          "<div><b>" + m.nama + "</b><span class='badge-jenis badge-" + m.jenis + "'>" + labelJenis + "</span></div>" +
+          "<span class='harga'>Rp" + m.harga.toLocaleString("id-ID") + "</span>";
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn-tambah";
-          btn.textContent = "+ Tambah";
-          btn.onclick = function() { ubahItem(t.id, t.nama, m.nama, m.harga, 1); };
+        kiri.appendChild(buatFotoMenu(m));
+        kiri.appendChild(info);
 
-          div.appendChild(kiri);
-          div.appendChild(btn);
-          el.appendChild(div);
-        });
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-tambah";
+        btn.textContent = "+ Tambah";
+        btn.onclick = function() { ubahItem(t.id, t.nama, m.nama, m.harga, 1); };
+
+        div.appendChild(kiri);
+        div.appendChild(btn);
+        el.appendChild(div);
+      });
     }
 
     function ubahItem(idToko, namaToko, namaMenu, harga, delta) {
