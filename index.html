@@ -5,74 +5,178 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mini App Pesan Makanan</title>
   <style>
-    body { font-family: sans-serif; margin: 16px; background: #f7f7f7; }
-    .card { background: #fff; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    button { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; }
-    .cart { background: #fff; padding: 14px; border-radius: 10px; margin-top: 16px; }
+    body { font-family: sans-serif; margin: 16px; background: #f3f4f6; color: #111827; }
+    .box { background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    .card:last-child { border-bottom: none; }
+    button { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; cursor: pointer; }
+    button.secondary { background: #4b5563; }
+    button.primary { background: #2563eb; width: 100%; padding: 11px; margin-top: 8px; }
+    button.small { padding: 4px 10px; font-size: 13px; }
+    input, select { width: 100%; padding: 9px; margin-top: 6px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+    .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; }
   </style>
 </head>
 <body>
-  <h2>Warung Makan Nusantara</h2>
 
-  <div class="card">
-    <div>
-      <strong>Nasi Goreng Spesial</strong><br>
-      <small>Rp22.000</small>
+  <div class="box">
+    <h2 style="margin:0 0 4px 0;">Warung Makan Nusantara</h2>
+    <small style="color:#6b7280;">Pilih menu, isi alamat &amp; metode bayar</small>
+
+    <div class="card">
+      <div>
+        <strong>Nasi Goreng Spesial</strong><br>
+        <small>Rp22.000</small>
+      </div>
+      <button onclick="ubahQty('Nasi Goreng Spesial', 22000, 1)">+ Tambah</button>
     </div>
-    <button onclick="tambahItem('Nasi Goreng Spesial', 22000)">+ Tambah</button>
+
+    <div class="card">
+      <div>
+        <strong>Es Teh Manis</strong><br>
+        <small>Rp6.000</small>
+      </div>
+      <button onclick="ubahQty('Es Teh Manis', 6000, 1)">+ Tambah</button>
+    </div>
+
+    <div class="card">
+      <div>
+        <strong>Ayam Bakar Madu</strong><br>
+        <small>Rp28.000</small>
+      </div>
+      <button onclick="ubahQty('Ayam Bakar Madu', 28000, 1)">+ Tambah</button>
+    </div>
   </div>
 
-  <div class="card">
-    <div>
-      <strong>Es Teh Manis</strong><br>
-      <small>Rp6.000</small>
-    </div>
-    <button onclick="tambahItem('Es Teh Manis', 6000)">+ Tambah</button>
-  </div>
-
-  <div class="cart">
-    <h3>Keranjang Belanja</h3>
-    <ul id="daftar-keranjang"></ul>
+  <div class="box">
+    <h3 style="margin-top:0;">Keranjang &amp; Checkout</h3>
+    <div id="daftar-keranjang"><small style="color:#6b7280;">Keranjang masih kosong.</small></div>
     <p><strong>Total: Rp<span id="total">0</span></strong></p>
-    <button onclick="checkout()" style="width:100%; background:#2563eb;">Checkout</button>
-    <p id="status" style="margin-top:10px; font-weight:bold;"></p>
+
+    <label for="alamat"><strong>Alamat Pengiriman</strong></label>
+    <input id="alamat" type="text" placeholder="Contoh: Jl. Merdeka No. 10" />
+
+    <label for="metode"><strong>Metode Pembayaran</strong></label>
+    <select id="metode">
+      <option value="QRIS">QRIS</option>
+      <option value="E-Wallet">E-Wallet</option>
+      <option value="COD">COD (Bayar di Tempat)</option>
+    </select>
+
+    <button class="primary" onclick="mulaiCheckout()">Checkout Pesanan</button>
+    <p id="pesan-error" style="color:#dc2626; font-weight:bold; margin-top:8px;"></p>
+  </div>
+
+  <div class="box" id="panel-status" style="display:none;">
+    <h3 style="margin-top:0;">Status Pesanan</h3>
+    <span class="badge" id="label-status">-</span>
+    <p id="detail-pesanan" style="margin:10px 0; font-size:14px;"></p>
+    <button class="secondary" id="btn-next-status" onclick="majukanStatus()">Simulasi Tahap Berikutnya</button>
+    <button class="secondary" style="margin-left:6px;" onclick="resetPesanan()">Pesanan Baru</button>
   </div>
 
   <script>
     const keranjang = {};
+    const alurStatus = [
+      "MENUNGGU_RESTORAN",
+      "RESTORAN_MEMASAK",
+      "DIAMBIL_PENGANTAR",
+      "SEDANG_DIANTARKAN",
+      "PESANAN_DITERIMA"
+    ];
+    let indexStatus = 0;
 
-    function tambahItem(nama, harga) {
+    function ubahQty(nama, harga, delta) {
       if (!keranjang[nama]) {
+        if (delta <= 0) return;
         keranjang[nama] = { harga, qty: 0 };
       }
-      keranjang[nama].qty += 1;
+      keranjang[nama].qty += delta;
+      if (keranjang[nama].qty <= 0) {
+        delete keranjang[nama];
+      }
       renderKeranjang();
     }
 
     function renderKeranjang() {
-      const list = document.getElementById("daftar-keranjang");
+      const el = document.getElementById("daftar-keranjang");
       const totalEl = document.getElementById("total");
-      list.innerHTML = "";
-      let total = 0;
+      const entries = Object.entries(keranjang);
 
-      for (const [nama, item] of Object.entries(keranjang)) {
-        const subtotal = item.harga * item.qty;
-        total += subtotal;
-        const li = document.createElement("li");
-        li.textContent = `${nama} x${item.qty} - Rp${subtotal.toLocaleString("id-ID")}`;
-        list.appendChild(li);
+      if (entries.length === 0) {
+        el.innerHTML = '<small style="color:#6b7280;">Keranjang masih kosong.</small>';
+        totalEl.textContent = "0";
+        return;
       }
+
+      let html = "";
+      let total = 0;
+      for (const [nama, item] of entries) {
+        const sub = item.harga * item.qty;
+        total += sub;
+        html += `
+          <div class="cart-item">
+            <div>
+              <strong>${nama}</strong><br>
+              <small>x${item.qty} = Rp${sub.toLocaleString("id-ID")}</small>
+            </div>
+            <div>
+              <button class="small secondary" onclick="ubahQty('${nama}', ${item.harga}, -1)">-</button>
+              <button class="small" onclick="ubahQty('${nama}', ${item.harga}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }
+      el.innerHTML = html;
       totalEl.textContent = total.toLocaleString("id-ID");
     }
 
-    function checkout() {
-      const total = Object.values(keranjang).reduce((sum, i) => sum + i.harga * i.qty, 0);
-      const statusEl = document.getElementById("status");
+    function mulaiCheckout() {
+      const errEl = document.getElementById("pesan-error");
+      const alamat = document.getElementById("alamat").value.trim();
+      const metode = document.getElementById("metode").value;
+      const total = Object.values(keranjang).reduce((s, i) => s + i.harga * i.qty, 0);
+
       if (total === 0) {
-        statusEl.textContent = "Keranjang masih kosong!";
+        errEl.textContent = "Pilih minimal 1 menu sebelum checkout.";
         return;
       }
-      statusEl.textContent = "Pesanan dikonfirmasi! Menunggu restoran menerima pesanan...";
+      if (!alamat) {
+        errEl.textContent = "Alamat pengiriman wajib diisi.";
+        return;
+      }
+
+      errEl.textContent = "";
+      indexStatus = 0;
+      document.getElementById("panel-status").style.display = "block";
+      document.getElementById("btn-next-status").disabled = false;
+      document.getElementById("detail-pesanan").textContent =
+        `Total: Rp${total.toLocaleString("id-ID")} | Bayar: ${metode} | Tujuan: ${alamat}`;
+      tampilkanStatus();
+    }
+
+    function tampilkanStatus() {
+      const status = alurStatus[indexStatus];
+      document.getElementById("label-status").textContent = status;
+      if (indexStatus >= alurStatus.length - 1) {
+        document.getElementById("btn-next-status").disabled = true;
+      }
+    }
+
+    function majukanStatus() {
+      if (indexStatus < alurStatus.length - 1) {
+        indexStatus += 1;
+        tampilkanStatus();
+      }
+    }
+
+    function resetPesanan() {
+      for (const key of Object.keys(keranjang)) delete keranjang[key];
+      renderKeranjang();
+      document.getElementById("alamat").value = "";
+      document.getElementById("panel-status").style.display = "none";
+      document.getElementById("pesan-error").textContent = "";
     }
   </script>
 </body>
